@@ -5,7 +5,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import Alert from '../../utils/Alert';
 import { LayoutDashboard, ShoppingBag, Layers, Package, Clock, DollarSign, Edit2, Trash2, ChevronDown, Users as UsersIcon, LogOut } from 'lucide-react';
 
-const API = 'http://127.0.0.1:8000/api/admin';
+const API = 'https://parfumsbackend-mistvgmo.b4a.run/api/admin';
 
 // ─── Sidebar ─────────────────────────────────────────────────
 function Sidebar({ onLogout }) {

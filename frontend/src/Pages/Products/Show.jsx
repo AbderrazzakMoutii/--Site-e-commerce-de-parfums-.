@@ -13,7 +13,7 @@ export default function Show() {
     const [isAdding, setIsAdding] = useState(false);
 
     useEffect(() => {
-        axios.get(`http://127.0.0.1:8000/api/products/${slug}`)
+        axios.get(`https://parfumsbackend-mistvgmo.b4a.run/api/products/${slug}`)
             .then(response => {
                 setProduct(response.data.product);
                 setRelatedProducts(response.data.relatedProducts || []);

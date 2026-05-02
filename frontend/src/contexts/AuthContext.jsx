@@ -3,7 +3,7 @@ import axios from 'axios';
 
 const AuthContext = createContext(null);
 
-const BASE = 'http://127.0.0.1:8000/api';
+const BASE = 'https://parfumsbackend-mistvgmo.b4a.run/api';
 
 export function AuthProvider({ children }) {
     const [user, setUser]       = useState(null);

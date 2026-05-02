@@ -25,7 +25,7 @@ export default function Checkout() {
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        axios.post('http://127.0.0.1:8000/api/checkout', {
+        axios.post('https://parfumsbackend-mistvgmo.b4a.run/api/checkout', {
             customer_name: form.name,
             customer_email: form.email,
             customer_phone: form.phone,

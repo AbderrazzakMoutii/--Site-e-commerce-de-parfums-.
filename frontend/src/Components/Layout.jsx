@@ -13,7 +13,7 @@ export default function Layout({ children }) {
     const [categories, setCategories] = useState([]);
 
     useEffect(() => {
-        axios.get('http://127.0.0.1:8000/api/categories')
+        axios.get('https://parfumsbackend-mistvgmo.b4a.run/api/categories')
             .then(res => setCategories(res.data.categories))
             .catch(console.error);
     }, []);
