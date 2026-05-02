@@ -5,7 +5,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import Alert from '../../utils/Alert';
 import { LayoutDashboard, ShoppingBag, Layers, Package, Clock, DollarSign, Edit2, Trash2, ChevronDown, Users as UsersIcon, LogOut } from 'lucide-react';
 
-const API = ' https://parfumsbackend-dhfeszkh.b4a.run/api/admin';
+const API = ' parfumsbackend-37w4rax8.b4a.run/api/admin';
 
 // ─── Sidebar ─────────────────────────────────────────────────
 function Sidebar({ onLogout }) {

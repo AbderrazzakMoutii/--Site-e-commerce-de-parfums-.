@@ -9,7 +9,7 @@ export default function Home() {
     const [categories, setCategories] = useState([]);
 
     useEffect(() => {
-        axios.get('https://parfumsbackend-dhfeszkh.b4a.run/api/home')
+        axios.get('parfumsbackend-37w4rax8.b4a.run/api/home')
             .then(response => {
                 setAllProducts(response.data.allProducts);
                 setCategories(response.data.categories);
