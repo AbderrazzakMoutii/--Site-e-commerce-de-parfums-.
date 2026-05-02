@@ -12,8 +12,8 @@ export default function Index() {
 
     useEffect(() => {
         const url = currentCategory 
-            ? `https://parfumsbackend-mistvgmo.b4a.run/api/shop?category=${currentCategory}`
-            : 'https://parfumsbackend-mistvgmo.b4a.run/api/shop';
+            ? ` https://parfumsbackend-dhfeszkh.b4a.run/api/shop?category=${currentCategory}`
+            : ' https://parfumsbackend-dhfeszkh.b4a.run/api/shop';
         
         axios.get(url)
             .then(response => {

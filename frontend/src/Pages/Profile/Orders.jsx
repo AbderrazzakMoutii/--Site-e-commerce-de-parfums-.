@@ -17,7 +17,7 @@ export default function Orders() {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        axios.get('https://parfumsbackend-mistvgmo.b4a.run/api/orders')
+        axios.get('https://parfumsbackend-dhfeszkh.b4a.run/api/orders')
             .then(res => {
                 if (res.data && res.data.orders) {
                     setOrders(res.data.orders);
