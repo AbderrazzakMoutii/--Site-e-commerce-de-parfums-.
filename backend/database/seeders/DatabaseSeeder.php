@@ -15,7 +15,14 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        User::firstOrCreate(
+            ['email' => 'admin@moutii.com'],
+            [
+                'name' => 'Admin',
+                'password' => bcrypt('password'), // or Hash::make('password')
+                'is_admin' => true,
+            ]
+        );
 
         $this->call([
             EcommerceSeeder::class,
