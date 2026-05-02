@@ -1,0 +1,155 @@
+import { Link, useParams } from 'react-router-dom';
+import Layout from '../../Components/Layout';
+import { useState, useEffect } from 'react';
+import { ShoppingBag, Truck, ShieldCheck, ArrowLeft, Plus, Minus } from 'lucide-react';
+import axios from 'axios';
+import Alert from '../../utils/Alert';
+
+export default function Show() {
+    const { slug } = useParams();
+    const [product, setProduct] = useState(null);
+    const [relatedProducts, setRelatedProducts] = useState([]);
+    const [quantity, setQuantity] = useState(1);
+    const [isAdding, setIsAdding] = useState(false);
+
+    useEffect(() => {
+        axios.get(`http://127.0.0.1:8000/api/products/${slug}`)
+            .then(response => {
+                setProduct(response.data.product);
+                setRelatedProducts(response.data.relatedProducts || []);
+            })
+            .catch(error => console.error(error));
+    }, [slug]);
+
+    if (!product) return <Layout><div className="py-24 text-center text-gray-400">Chargement...</div></Layout>;
+
+    const addToCart = () => {
+        setIsAdding(true);
+        const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+        const existingItem = cart.find(item => item.id === product.id);
+        
+        if (existingItem) {
+            existingItem.quantity += quantity;
+        } else {
+            cart.push({
+                id: product.id,
+                name: product.name,
+                price: product.discount_price || product.price,
+                image: product.image,
+                quantity: quantity
+            });
+        }
+        
+        localStorage.setItem('cart', JSON.stringify(cart));
+        window.dispatchEvent(new Event('cart-updated'));
+        
+        Alert.success(`${quantity}x ${product.name} ajouté au panier !`);
+        
+        setTimeout(() => setIsAdding(false), 1000);
+    };
+
+    return (
+        <Layout>
+
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+                <Link to="/shop" className="inline-flex items-center text-xs uppercase tracking-widest text-gray-500 hover:text-black mb-8 transition-colors">
+                    <ArrowLeft className="w-4 h-4 mr-2" />
+                    Retour à la boutique
+                </Link>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-16">
+                    {/* Product Image */}
+                    <div className="bg-gray-50 aspect-square overflow-hidden group">
+                        <img 
+                            src={product.image} 
+                            alt={product.name} 
+                            className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105"
+                        />
+                    </div>
+
+                    {/* Product Info */}
+                    <div className="flex flex-col justify-center">
+                        <p className="text-gold-600 text-xs font-bold uppercase tracking-[0.3em] mb-4">{product.category?.name}</p>
+                        <h1 className="text-4xl font-serif font-bold uppercase tracking-tighter mb-6">{product.name}</h1>
+                        
+                        <div className="flex items-center space-x-4 mb-8">
+                            {product.discount_price ? (
+                                <>
+                                    <span className="text-3xl font-bold text-red-600">{product.discount_price} DH</span>
+                                    <span className="text-xl text-gray-400 line-through font-light">{product.price} DH</span>
+                                </>
+                            ) : (
+                                <span className="text-3xl font-bold text-black">{product.price} DH</span>
+                            )}
+                        </div>
+
+                        <div className="prose prose-sm text-gray-600 mb-10 leading-relaxed italic">
+                            <p>{product.description}</p>
+                        </div>
+
+                        {/* Quantity & Add to Cart */}
+                        <div className="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4 mb-12">
+                            <div className="flex items-center border border-gray-200 h-14">
+                                <button 
+                                    onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                                    className="px-4 h-full hover:bg-gray-50 transition-colors"
+                                >
+                                    <Minus className="w-4 h-4" />
+                                </button>
+                                <span className="px-6 font-bold text-lg w-16 text-center">{quantity}</span>
+                                <button 
+                                    onClick={() => setQuantity(quantity + 1)}
+                                    className="px-4 h-full hover:bg-gray-50 transition-colors"
+                                >
+                                    <Plus className="w-4 h-4" />
+                                </button>
+                            </div>
+                            <button 
+                                onClick={addToCart}
+                                disabled={isAdding}
+                                className={`flex-grow h-14 uppercase tracking-[0.2em] font-bold transition-all flex items-center justify-center space-x-3 shadow-lg ${isAdding ? 'bg-green-600 text-white' : 'bg-black text-white hover:bg-gold-700'}`}
+                            >
+                                <ShoppingBag className="w-5 h-5" />
+                                <span>{isAdding ? 'Ajouté !' : 'Ajouter au panier'}</span>
+                            </button>
+                        </div>
+
+                        {/* Guarantees */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-8 border-t border-gray-100">
+                            <div className="flex items-center space-x-3">
+                                <Truck className="w-5 h-5 text-gold-600" />
+                                <span className="text-[10px] font-bold uppercase tracking-widest text-gray-500">Livraison 24h/48h</span>
+                            </div>
+                            <div className="flex items-center space-x-3">
+                                <ShieldCheck className="w-5 h-5 text-gold-600" />
+                                <span className="text-[10px] font-bold uppercase tracking-widest text-gray-500">Paiement à la livraison</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {/* Related Products */}
+            {relatedProducts.length > 0 && (
+                <section className="py-24 bg-gray-50">
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                        <h2 className="text-2xl font-serif font-bold uppercase tracking-widest mb-12 text-center">Vous aimerez aussi</h2>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                            {relatedProducts.map((p) => (
+                                <Link key={p.id} to={`/products/${p.slug}`} className="group block bg-white p-4 shadow-sm hover:shadow-md transition-shadow">
+                                    <div className="aspect-square mb-4 overflow-hidden">
+                                        <img src={p.image} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                                    </div>
+                                    <div className="text-center">
+                                        <h3 className="text-xs font-bold uppercase tracking-widest mb-1">{p.name}</h3>
+                                        <p className="text-sm font-bold text-gold-600">{p.price} DH</p>
+                                    </div>
+                                </Link>
+                            ))}
+                        </div>
+                    </div>
+                </section>
+            )}
+        </Layout>
+    );
+}
