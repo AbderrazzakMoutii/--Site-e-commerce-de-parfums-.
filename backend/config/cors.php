@@ -6,7 +6,7 @@ return [
     'allowed_methods' => ['*'],
 
     'allowed_origins' => [
-        'https://parfums-vercel.app',
+        'https://projet-parfums.vercel.app',
 
     ],
 
