@@ -18,14 +18,18 @@ class EcommerceSeeder extends Seeder
         ];
 
         foreach ($categories as $cat) {
-            $category = Category::create($cat);
+            $category = Category::firstOrCreate(
+                ['slug' => $cat['slug']],
+                $cat
+            );
 
             if ($cat['slug'] === 'homme') {
-                Product::create([
-                    'category_id' => $category->id,
-                    'name' => 'Oud Noir',
-                    'slug' => 'oud-noir',
-                    'description' => 'Un parfum intense et mystérieux aux notes de bois de oud et d\'épices orientales.',
+                Product::firstOrCreate(
+                    ['slug' => 'oud-noir'],
+                    [
+                        'category_id' => $category->id,
+                        'name' => 'Oud Noir',
+                        'description' => 'Un parfum intense et mystérieux aux notes de bois de oud et d\'épices orientales.',
                     'price' => 850.00,
                     'discount_price' => 699.00,
                     'image' => '/images/product2.png',
@@ -33,11 +37,12 @@ class EcommerceSeeder extends Seeder
                     'is_featured' => true,
                 ]);
             } else if ($cat['slug'] === 'femme') {
-                Product::create([
-                    'category_id' => $category->id,
-                    'name' => 'Rose Royale',
-                    'slug' => 'rose-royale',
-                    'description' => 'L\'élégance absolue d\'une rose fraîchement cueillie, sublimée par des notes de vanille.',
+                Product::firstOrCreate(
+                    ['slug' => 'rose-royale'],
+                    [
+                        'category_id' => $category->id,
+                        'name' => 'Rose Royale',
+                        'description' => 'L\'élégance absolue d\'une rose fraîchement cueillie, sublimée par des notes de vanille.',
                     'price' => 750.00,
                     'image' => '/images/product1.png',
                     'stock' => 30,
