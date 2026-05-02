@@ -7,7 +7,7 @@ return [
 
     'allowed_origins' => [
         'https://parfums-vercel.app',
-        'http://localhost:3000'
+
     ],
 
     'allowed_origins_patterns' => [],
