@@ -12,6 +12,8 @@ COPY backend/ .
 
 RUN composer install --no-dev --optimize-autoloader
 
+RUN php artisan storage:link
+
 RUN php artisan migrate --seed --force 2>/dev/null || true
 
 EXPOSE 10000
