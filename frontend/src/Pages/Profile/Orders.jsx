@@ -17,7 +17,7 @@ export default function Orders() {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        axios.get('projetparfums-production.up.railway.app/api/orders')
+        axios.get('https://projetparfums-production.up.railway.app/api/orders')
             .then(res => {
                 if (res.data && res.data.orders) {
                     setOrders(res.data.orders);

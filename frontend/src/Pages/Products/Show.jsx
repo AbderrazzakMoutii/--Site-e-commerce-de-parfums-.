@@ -13,7 +13,7 @@ export default function Show() {
     const [isAdding, setIsAdding] = useState(false);
 
     useEffect(() => {
-        axios.get(`projetparfums-production.up.railway.app/api/products/${slug}`)
+        axios.get(`https://projetparfums-production.up.railway.app/api/products/${slug}`)
             .then(response => {
                 setProduct(response.data.product);
                 setRelatedProducts(response.data.relatedProducts || []);

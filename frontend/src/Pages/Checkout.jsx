@@ -25,7 +25,7 @@ export default function Checkout() {
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        axios.post('projetparfums-production.up.railway.app/api/checkout', {
+        axios.post('https://projetparfums-production.up.railway.app/api/checkout', {
             customer_name: form.name,
             customer_email: form.email,
             customer_phone: form.phone,

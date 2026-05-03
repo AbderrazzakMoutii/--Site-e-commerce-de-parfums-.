@@ -5,7 +5,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import Alert from '../../utils/Alert';
 import { LayoutDashboard, ShoppingBag, Layers, Package, Clock, DollarSign, Edit2, Trash2, ChevronDown, Users as UsersIcon, LogOut } from 'lucide-react';
 
-const API = ' projetparfums-production.up.railway.app/api/admin';
+const API = ' https://projetparfums-production.up.railway.app/api/admin';
 
 // ─── Sidebar ─────────────────────────────────────────────────
 function Sidebar({ onLogout }) {
@@ -30,8 +30,8 @@ function Sidebar({ onLogout }) {
                         key={l.to}
                         to={l.to}
                         className={`flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all ${location.pathname === l.to
-                                ? 'bg-yellow-500 text-gray-900'
-                                : 'text-gray-300 hover:bg-gray-800 hover:text-white'
+                            ? 'bg-yellow-500 text-gray-900'
+                            : 'text-gray-300 hover:bg-gray-800 hover:text-white'
                             }`}
                     >
                         <l.icon className={`w-4 h-4 ${location.pathname === l.to ? 'text-gray-900' : 'text-yellow-500'}`} />
@@ -106,8 +106,8 @@ function Dashboard() {
                                 <td className="py-3 font-bold">{o.total_amount} DH</td>
                                 <td className="py-3">
                                     <span className={`px-2 py-1 rounded-full text-xs font-bold ${o.status === 'pending' ? 'bg-yellow-100 text-yellow-700' :
-                                            o.status === 'delivered' ? 'bg-green-100 text-green-700' :
-                                                'bg-gray-100 text-gray-600'
+                                        o.status === 'delivered' ? 'bg-green-100 text-green-700' :
+                                            'bg-gray-100 text-gray-600'
                                         }`}>
                                         {o.status === 'pending' ? 'En attente' :
                                             o.status === 'delivered' ? 'Livrée' :
@@ -561,10 +561,10 @@ function Orders() {
                                         value={o.status}
                                         onChange={e => updateStatus(o.id, e.target.value)}
                                         className={`appearance-none pr-10 pl-4 py-2 rounded-xl text-[10px] font-bold uppercase tracking-widest border-2 transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-offset-1 ${o.status === 'pending' ? 'bg-yellow-50 border-yellow-200 text-yellow-700 focus:ring-yellow-400' :
-                                                o.status === 'processing' ? 'bg-blue-50 border-blue-200 text-blue-700 focus:ring-blue-400' :
-                                                    o.status === 'shipped' ? 'bg-purple-50 border-purple-200 text-purple-700 focus:ring-purple-400' :
-                                                        o.status === 'delivered' ? 'bg-green-50 border-green-200 text-green-700 focus:ring-green-400' :
-                                                            'bg-red-50 border-red-200 text-red-700 focus:ring-red-400'
+                                            o.status === 'processing' ? 'bg-blue-50 border-blue-200 text-blue-700 focus:ring-blue-400' :
+                                                o.status === 'shipped' ? 'bg-purple-50 border-purple-200 text-purple-700 focus:ring-purple-400' :
+                                                    o.status === 'delivered' ? 'bg-green-50 border-green-200 text-green-700 focus:ring-green-400' :
+                                                        'bg-red-50 border-red-200 text-red-700 focus:ring-red-400'
                                             }`}
                                     >
                                         <option value="pending">En attente</option>

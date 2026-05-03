@@ -13,7 +13,7 @@ export default function Layout({ children }) {
     const [categories, setCategories] = useState([]);
 
     useEffect(() => {
-        axios.get(' projetparfums-production.up.railway.app/api/categories')
+        axios.get(' https://projetparfums-production.up.railway.app/api/categories')
             .then(res => setCategories(res.data.categories))
             .catch(console.error);
     }, []);

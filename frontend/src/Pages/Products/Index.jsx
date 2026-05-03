@@ -12,8 +12,8 @@ export default function Index() {
 
     useEffect(() => {
         const url = currentCategory
-            ? ` projetparfums-production.up.railway.app/api/shop?category=${currentCategory}`
-            : ' projetparfums-production.up.railway.app/api/shop';
+            ? ` https://projetparfums-production.up.railway.app/api/shop?category=${currentCategory}`
+            : ' https://projetparfums-production.up.railway.app/api/shop';
 
         axios.get(url)
             .then(response => {
