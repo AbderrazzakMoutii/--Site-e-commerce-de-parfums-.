@@ -9,7 +9,7 @@ export default function Home() {
     const [categories, setCategories] = useState([]);
 
     useEffect(() => {
-        axios.get('parfumsbackend-37w4rax8.b4a.run/api/home')
+        axios.get('projetparfums-production.up.railway.app/api/home')
             .then(response => {
                 setAllProducts(response.data.allProducts);
                 setCategories(response.data.categories);
@@ -23,15 +23,15 @@ export default function Home() {
             {/* Hero Section */}
             <section className="relative h-[calc(100vh-80px)] flex items-center justify-start overflow-hidden">
                 <div className="absolute inset-0 z-0">
-                    <img 
-                        src="/images/hero.png" 
-                        alt="Luxury Perfume" 
+                    <img
+                        src="/images/hero.png"
+                        alt="Luxury Perfume"
                         className="w-full h-full object-cover object-center"
                     />
                     <div className="absolute inset-0 bg-black/40"></div>
                     <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black/30"></div>
                 </div>
- 
+
                 <div className="relative z-10 max-w-7xl px-4 sm:px-6 lg:px-20 text-white">
                     <div className="max-w-3xl">
                         <h1 className="text-6xl md:text-8xl font-serif font-bold mb-8 leading-tight tracking-tighter drop-shadow-2xl">
@@ -39,7 +39,7 @@ export default function Home() {
                             <span className="text-gold-500 italic">l'élégance</span>
                         </h1>
                         <p className="text-lg md:text-xl text-gray-200 mb-12 max-w-2xl leading-relaxed font-light drop-shadow-lg">
-                            Découvrez notre sélection exclusive de parfums rares et envoûtants. 
+                            Découvrez notre sélection exclusive de parfums rares et envoûtants.
                             Une signature olfactive pour chaque instant.
                         </p>
                         <div className="flex justify-start">
@@ -99,7 +99,7 @@ export default function Home() {
                             let defaultImg = '/images/hero.png';
                             if (cat.name.toLowerCase().includes('homme')) defaultImg = '/images/men.png';
                             if (cat.name.toLowerCase().includes('femme')) defaultImg = '/images/women.png';
-                            
+
                             return (
                                 <Link key={cat.id} to={`/shop?category=${cat.slug}`} className="relative h-[400px] group overflow-hidden bg-black rounded-2xl">
                                     <img src={cat.image || defaultImg} alt={cat.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000 opacity-70 group-hover:opacity-50" />
@@ -133,9 +133,9 @@ export default function Home() {
                         {allProducts.map((product) => (
                             <div key={product.id} className="group bg-white p-4 rounded-2xl shadow-sm hover:shadow-xl transition-all duration-500">
                                 <Link to={`/products/${product.slug}`} className="block relative overflow-hidden bg-gray-50 aspect-[4/5] rounded-xl mb-6">
-                                    <img 
-                                        src={product.image} 
-                                        alt={product.name} 
+                                    <img
+                                        src={product.image}
+                                        alt={product.name}
                                         className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
                                     />
                                     {product.discount_price && (

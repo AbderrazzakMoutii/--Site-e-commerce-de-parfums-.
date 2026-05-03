@@ -3,11 +3,11 @@ import axios from 'axios';
 
 const AuthContext = createContext(null);
 
-const BASE = ' parfumsbackend-37w4rax8.b4a.run/api';
+const BASE = ' projetparfums-production.up.railway.app/api';
 
 export function AuthProvider({ children }) {
-    const [user, setUser]       = useState(null);
-    const [token, setToken]     = useState(localStorage.getItem('auth_token') || null);
+    const [user, setUser] = useState(null);
+    const [token, setToken] = useState(localStorage.getItem('auth_token') || null);
     const [loading, setLoading] = useState(true);
 
     // Set axios auth header whenever token changes
@@ -52,7 +52,7 @@ export function AuthProvider({ children }) {
     };
 
     const logout = async () => {
-        try { await axios.post(`${BASE}/auth/logout`); } catch (e) {}
+        try { await axios.post(`${BASE}/auth/logout`); } catch (e) { }
         clearAuth();
     };
 

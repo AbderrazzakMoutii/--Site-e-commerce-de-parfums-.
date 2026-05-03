@@ -5,10 +5,7 @@ return [
 
     'allowed_methods' => ['*'],
 
-    'allowed_origins' => [
-        'projet-parfums.vercel.app',
-
-    ],
+    'allowed_origins' => ['*'],
 
     'allowed_origins_patterns' => [],
 

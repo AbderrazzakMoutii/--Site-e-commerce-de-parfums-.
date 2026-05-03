@@ -5,7 +5,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import Alert from '../../utils/Alert';
 import { LayoutDashboard, ShoppingBag, Layers, Package, Clock, DollarSign, Edit2, Trash2, ChevronDown, Users as UsersIcon, LogOut } from 'lucide-react';
 
-const API = ' parfumsbackend-37w4rax8.b4a.run/api/admin';
+const API = ' projetparfums-production.up.railway.app/api/admin';
 
 // ─── Sidebar ─────────────────────────────────────────────────
 function Sidebar({ onLogout }) {
@@ -29,11 +29,10 @@ function Sidebar({ onLogout }) {
                     <Link
                         key={l.to}
                         to={l.to}
-                        className={`flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all ${
-                            location.pathname === l.to
+                        className={`flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all ${location.pathname === l.to
                                 ? 'bg-yellow-500 text-gray-900'
                                 : 'text-gray-300 hover:bg-gray-800 hover:text-white'
-                        }`}
+                            }`}
                     >
                         <l.icon className={`w-4 h-4 ${location.pathname === l.to ? 'text-gray-900' : 'text-yellow-500'}`} />
                         {l.label}
@@ -42,7 +41,7 @@ function Sidebar({ onLogout }) {
             </nav>
 
             <div className="p-4 border-t border-gray-800">
-                <button 
+                <button
                     onClick={onLogout}
                     className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-red-400 hover:bg-red-500/10 hover:text-red-300 transition-all"
                 >
@@ -106,16 +105,15 @@ function Dashboard() {
                                 <td className="py-3 font-medium">{o.customer_name}</td>
                                 <td className="py-3 font-bold">{o.total_amount} DH</td>
                                 <td className="py-3">
-                                    <span className={`px-2 py-1 rounded-full text-xs font-bold ${
-                                        o.status === 'pending' ? 'bg-yellow-100 text-yellow-700' :
-                                        o.status === 'delivered' ? 'bg-green-100 text-green-700' :
-                                        'bg-gray-100 text-gray-600'
-                                    }`}>
-                                        {o.status === 'pending' ? 'En attente' : 
-                                         o.status === 'delivered' ? 'Livrée' : 
-                                         o.status === 'processing' ? 'Préparation' : 
-                                         o.status === 'shipped' ? 'Expédiée' : 
-                                         o.status === 'cancelled' ? 'Annulée' : o.status}
+                                    <span className={`px-2 py-1 rounded-full text-xs font-bold ${o.status === 'pending' ? 'bg-yellow-100 text-yellow-700' :
+                                            o.status === 'delivered' ? 'bg-green-100 text-green-700' :
+                                                'bg-gray-100 text-gray-600'
+                                        }`}>
+                                        {o.status === 'pending' ? 'En attente' :
+                                            o.status === 'delivered' ? 'Livrée' :
+                                                o.status === 'processing' ? 'Préparation' :
+                                                    o.status === 'shipped' ? 'Expédiée' :
+                                                        o.status === 'cancelled' ? 'Annulée' : o.status}
                                     </span>
                                 </td>
                             </tr>
@@ -171,7 +169,7 @@ function Products() {
     const handleSubmit = async (e) => {
         e.preventDefault();
         setLoading(true);
-        
+
         try {
             const formData = new FormData();
             formData.append('name', form.name);
@@ -180,7 +178,7 @@ function Products() {
             formData.append('price', form.price);
             formData.append('discount_price', form.discount_price || '');
             formData.append('stock', form.stock);
-            
+
             if (form.image instanceof File) {
                 formData.append('image', form.image);
             }
@@ -205,7 +203,7 @@ function Products() {
     const handleDelete = async (id, name) => {
         const result = await Alert.confirm(`Voulez-vous vraiment supprimer "${name}" ? Cette action est irréversible.`);
         if (!result.isConfirmed) return;
-        
+
         try {
             await axios.delete(`${API}/products/${id}`);
             Alert.success('Le produit a été supprimé.');
@@ -269,13 +267,13 @@ function Products() {
                                 <div className="md:col-span-2 space-y-5">
                                     <div>
                                         <label className="block text-xs font-bold uppercase tracking-widest text-gray-500 mb-2">Nom du produit *</label>
-                                        <input required value={form.name} onChange={e => setForm({...form, name: e.target.value})}
+                                        <input required value={form.name} onChange={e => setForm({ ...form, name: e.target.value })}
                                             className="w-full bg-gray-50/50 border border-gray-200 rounded-xl px-4 py-4 text-base font-medium focus:outline-none focus:border-gold-500 focus:ring-4 focus:ring-gold-500/10 transition-all placeholder-gray-300" placeholder="Ex: Oud Majestueux" />
                                     </div>
                                     <div className="grid grid-cols-2 gap-5">
                                         <div>
                                             <label className="block text-xs font-bold uppercase tracking-widest text-gray-500 mb-2">Catégorie *</label>
-                                            <select required value={form.category_id} onChange={e => setForm({...form, category_id: e.target.value})}
+                                            <select required value={form.category_id} onChange={e => setForm({ ...form, category_id: e.target.value })}
                                                 className="w-full bg-gray-50/50 border border-gray-200 rounded-xl px-4 py-4 text-sm font-medium focus:outline-none focus:border-gold-500 focus:ring-4 focus:ring-gold-500/10 transition-all appearance-none cursor-pointer">
                                                 <option value="">Sélectionnez...</option>
                                                 {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
@@ -283,7 +281,7 @@ function Products() {
                                         </div>
                                         <div>
                                             <label className="block text-xs font-bold uppercase tracking-widest text-gray-500 mb-2">Stock *</label>
-                                            <input required type="number" min="0" value={form.stock} onChange={e => setForm({...form, stock: e.target.value})}
+                                            <input required type="number" min="0" value={form.stock} onChange={e => setForm({ ...form, stock: e.target.value })}
                                                 className="w-full bg-gray-50/50 border border-gray-200 rounded-xl px-4 py-4 text-sm font-medium focus:outline-none focus:border-gold-500 focus:ring-4 focus:ring-gold-500/10 transition-all" placeholder="Quantité" />
                                         </div>
                                     </div>
@@ -291,7 +289,7 @@ function Products() {
                                         <div>
                                             <label className="block text-xs font-bold uppercase tracking-widest text-gray-500 mb-2">Prix (DH) *</label>
                                             <div className="relative">
-                                                <input required type="number" step="0.01" min="0" value={form.price} onChange={e => setForm({...form, price: e.target.value})}
+                                                <input required type="number" step="0.01" min="0" value={form.price} onChange={e => setForm({ ...form, price: e.target.value })}
                                                     className="w-full bg-gray-50/50 border border-gray-200 rounded-xl pl-12 pr-4 py-4 text-sm font-bold focus:outline-none focus:border-gold-500 focus:ring-4 focus:ring-gold-500/10 transition-all" placeholder="0.00" />
                                                 <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 font-bold text-xs">DH</span>
                                             </div>
@@ -299,7 +297,7 @@ function Products() {
                                         <div>
                                             <label className="block text-xs font-bold uppercase tracking-widest text-gray-500 mb-2 text-red-500">Prix Promo (DH)</label>
                                             <div className="relative">
-                                                <input type="number" step="0.01" min="0" value={form.discount_price} onChange={e => setForm({...form, discount_price: e.target.value})}
+                                                <input type="number" step="0.01" min="0" value={form.discount_price} onChange={e => setForm({ ...form, discount_price: e.target.value })}
                                                     className="w-full bg-red-50/30 border border-red-100 rounded-xl pl-12 pr-4 py-4 text-sm font-bold text-red-600 focus:outline-none focus:border-red-500 focus:ring-4 focus:ring-red-500/10 transition-all" placeholder="Optionnel" />
                                                 <span className="absolute left-4 top-1/2 -translate-y-1/2 text-red-400 font-bold text-xs">DH</span>
                                             </div>
@@ -307,7 +305,7 @@ function Products() {
                                     </div>
                                     <div>
                                         <label className="block text-xs font-bold uppercase tracking-widest text-gray-500 mb-2">Description du produit</label>
-                                        <textarea rows="4" value={form.description} onChange={e => setForm({...form, description: e.target.value})}
+                                        <textarea rows="4" value={form.description} onChange={e => setForm({ ...form, description: e.target.value })}
                                             className="w-full bg-gray-50/50 border border-gray-200 rounded-xl px-4 py-4 text-sm focus:outline-none focus:border-gold-500 focus:ring-4 focus:ring-gold-500/10 transition-all resize-none" placeholder="Notes olfactives, histoire du parfum..." />
                                     </div>
                                 </div>
@@ -351,7 +349,7 @@ function Products() {
                         {products.map(p => (
                             <tr key={p.id} className="border-b border-gray-50 hover:bg-gray-50 transition-colors">
                                 <td className="px-6 py-4">
-                                    <img src={p.image} alt={p.name} className="w-14 h-14 object-cover rounded-lg bg-gray-100" onError={e => e.target.style.display='none'} />
+                                    <img src={p.image} alt={p.name} className="w-14 h-14 object-cover rounded-lg bg-gray-100" onError={e => e.target.style.display = 'none'} />
                                 </td>
                                 <td className="px-6 py-4 font-bold text-gray-800">{p.name}</td>
                                 <td className="px-6 py-4 text-gray-500">{p.category?.name}</td>
@@ -443,7 +441,7 @@ function Categories() {
         <div className="p-8">
             <div className="flex justify-between items-center mb-8">
                 <h2 className="text-2xl font-bold text-gray-800">Gestion des Catégories</h2>
-                <button onClick={() => { setEditing(null); setForm({name:'', image:null}); setImagePreview(null); setShowForm(true); }} className="bg-black text-white px-6 py-3 rounded-xl font-bold flex items-center gap-2">
+                <button onClick={() => { setEditing(null); setForm({ name: '', image: null }); setImagePreview(null); setShowForm(true); }} className="bg-black text-white px-6 py-3 rounded-xl font-bold flex items-center gap-2">
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4"></path></svg>
                     Nouvelle Catégorie
                 </button>
@@ -469,7 +467,7 @@ function Categories() {
                             </div>
                             <div>
                                 <label className="block text-xs font-bold uppercase tracking-widest text-gray-500 mb-2">Nom de la catégorie</label>
-                                <input required value={form.name} onChange={e => setForm({...form, name: e.target.value})} className="w-full bg-gray-50/50 border border-gray-200 rounded-xl px-4 py-4 text-base font-medium focus:outline-none focus:border-gold-500 focus:ring-4 focus:ring-gold-500/10 transition-all placeholder-gray-300" placeholder="Ex: Coffrets Cadeaux" />
+                                <input required value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} className="w-full bg-gray-50/50 border border-gray-200 rounded-xl px-4 py-4 text-base font-medium focus:outline-none focus:border-gold-500 focus:ring-4 focus:ring-gold-500/10 transition-all placeholder-gray-300" placeholder="Ex: Coffrets Cadeaux" />
                             </div>
                             <div className="flex gap-4 pt-4">
                                 <button type="submit" disabled={loading} className="flex-1 bg-black text-white py-4 rounded-xl font-bold disabled:opacity-50">
@@ -494,7 +492,7 @@ function Categories() {
                             </div>
                         </div>
                         <div className="p-4 flex gap-2">
-                            <button onClick={() => { setEditing(c); setForm({name: c.name, image: null}); setImagePreview(c.image); setShowForm(true); }} className="flex-1 flex items-center justify-center gap-2 py-2 bg-blue-50 hover:bg-blue-100 text-blue-600 text-sm font-bold rounded-lg transition-colors">
+                            <button onClick={() => { setEditing(c); setForm({ name: c.name, image: null }); setImagePreview(c.image); setShowForm(true); }} className="flex-1 flex items-center justify-center gap-2 py-2 bg-blue-50 hover:bg-blue-100 text-blue-600 text-sm font-bold rounded-lg transition-colors">
                                 <Edit2 className="w-3.5 h-3.5" /> Modifier
                             </button>
                             <button onClick={() => handleDelete(c.id, c.name)} className="flex-1 flex items-center justify-center gap-2 py-2 text-red-500 text-sm font-bold hover:bg-red-50 rounded-lg transition-colors">
@@ -519,7 +517,7 @@ function Orders() {
     const updateStatus = async (id, status) => {
         try {
             await axios.put(`${API}/orders/${id}/status`, { status });
-            const updated = orders.map(o => o.id === id ? {...o, status} : o);
+            const updated = orders.map(o => o.id === id ? { ...o, status } : o);
             setOrders(updated);
             const labels = {
                 pending: 'En attente',
@@ -562,13 +560,12 @@ function Orders() {
                                     <select
                                         value={o.status}
                                         onChange={e => updateStatus(o.id, e.target.value)}
-                                        className={`appearance-none pr-10 pl-4 py-2 rounded-xl text-[10px] font-bold uppercase tracking-widest border-2 transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-offset-1 ${
-                                            o.status === 'pending' ? 'bg-yellow-50 border-yellow-200 text-yellow-700 focus:ring-yellow-400' :
-                                            o.status === 'processing' ? 'bg-blue-50 border-blue-200 text-blue-700 focus:ring-blue-400' :
-                                            o.status === 'shipped' ? 'bg-purple-50 border-purple-200 text-purple-700 focus:ring-purple-400' :
-                                            o.status === 'delivered' ? 'bg-green-50 border-green-200 text-green-700 focus:ring-green-400' :
-                                            'bg-red-50 border-red-200 text-red-700 focus:ring-red-400'
-                                        }`}
+                                        className={`appearance-none pr-10 pl-4 py-2 rounded-xl text-[10px] font-bold uppercase tracking-widest border-2 transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-offset-1 ${o.status === 'pending' ? 'bg-yellow-50 border-yellow-200 text-yellow-700 focus:ring-yellow-400' :
+                                                o.status === 'processing' ? 'bg-blue-50 border-blue-200 text-blue-700 focus:ring-blue-400' :
+                                                    o.status === 'shipped' ? 'bg-purple-50 border-purple-200 text-purple-700 focus:ring-purple-400' :
+                                                        o.status === 'delivered' ? 'bg-green-50 border-green-200 text-green-700 focus:ring-green-400' :
+                                                            'bg-red-50 border-red-200 text-red-700 focus:ring-red-400'
+                                            }`}
                                     >
                                         <option value="pending">En attente</option>
                                         <option value="processing">Préparation</option>

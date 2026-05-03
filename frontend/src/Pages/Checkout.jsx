@@ -25,7 +25,7 @@ export default function Checkout() {
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        axios.post('parfumsbackend-37w4rax8.b4a.run/api/checkout', {
+        axios.post('projetparfums-production.up.railway.app/api/checkout', {
             customer_name: form.name,
             customer_email: form.email,
             customer_phone: form.phone,
@@ -47,10 +47,10 @@ export default function Checkout() {
                 <h1 className="text-3xl font-serif font-bold uppercase mb-12">Finaliser la commande</h1>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
                     <form onSubmit={handleSubmit} className="space-y-6">
-                        <input type="text" placeholder="Nom complet" required value={form.name} className="w-full bg-gray-50/50 border border-gray-200 p-4 rounded-xl focus:outline-none focus:border-gold-500 focus:ring-4 focus:ring-gold-500/10 transition-all" onChange={e => setForm({...form, name: e.target.value})} />
-                        <input type="email" placeholder="Email" required value={form.email} className="w-full bg-gray-50/50 border border-gray-200 p-4 rounded-xl focus:outline-none focus:border-gold-500 focus:ring-4 focus:ring-gold-500/10 transition-all" onChange={e => setForm({...form, email: e.target.value})} />
-                        <input type="tel" placeholder="Téléphone" required value={form.phone} className="w-full bg-gray-50/50 border border-gray-200 p-4 rounded-xl focus:outline-none focus:border-gold-500 focus:ring-4 focus:ring-gold-500/10 transition-all" onChange={e => setForm({...form, phone: e.target.value})} />
-                        <textarea placeholder="Adresse de livraison" required value={form.address} className="w-full bg-gray-50/50 border border-gray-200 p-4 rounded-xl focus:outline-none focus:border-gold-500 focus:ring-4 focus:ring-gold-500/10 transition-all h-32" onChange={e => setForm({...form, address: e.target.value})}></textarea>
+                        <input type="text" placeholder="Nom complet" required value={form.name} className="w-full bg-gray-50/50 border border-gray-200 p-4 rounded-xl focus:outline-none focus:border-gold-500 focus:ring-4 focus:ring-gold-500/10 transition-all" onChange={e => setForm({ ...form, name: e.target.value })} />
+                        <input type="email" placeholder="Email" required value={form.email} className="w-full bg-gray-50/50 border border-gray-200 p-4 rounded-xl focus:outline-none focus:border-gold-500 focus:ring-4 focus:ring-gold-500/10 transition-all" onChange={e => setForm({ ...form, email: e.target.value })} />
+                        <input type="tel" placeholder="Téléphone" required value={form.phone} className="w-full bg-gray-50/50 border border-gray-200 p-4 rounded-xl focus:outline-none focus:border-gold-500 focus:ring-4 focus:ring-gold-500/10 transition-all" onChange={e => setForm({ ...form, phone: e.target.value })} />
+                        <textarea placeholder="Adresse de livraison" required value={form.address} className="w-full bg-gray-50/50 border border-gray-200 p-4 rounded-xl focus:outline-none focus:border-gold-500 focus:ring-4 focus:ring-gold-500/10 transition-all h-32" onChange={e => setForm({ ...form, address: e.target.value })}></textarea>
                         <div className="bg-gray-50 p-6 border border-gold-200 flex items-center space-x-4">
                             <CreditCard className="text-gold-600" />
                             <span className="font-bold uppercase text-xs tracking-widest">Paiement à la livraison (COD)</span>

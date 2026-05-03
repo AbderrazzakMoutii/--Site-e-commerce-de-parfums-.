@@ -13,7 +13,7 @@ export default function Show() {
     const [isAdding, setIsAdding] = useState(false);
 
     useEffect(() => {
-        axios.get(`parfumsbackend-37w4rax8.b4a.run/api/products/${slug}`)
+        axios.get(`projetparfums-production.up.railway.app/api/products/${slug}`)
             .then(response => {
                 setProduct(response.data.product);
                 setRelatedProducts(response.data.relatedProducts || []);
@@ -27,7 +27,7 @@ export default function Show() {
         setIsAdding(true);
         const cart = JSON.parse(localStorage.getItem('cart') || '[]');
         const existingItem = cart.find(item => item.id === product.id);
-        
+
         if (existingItem) {
             existingItem.quantity += quantity;
         } else {
@@ -39,12 +39,12 @@ export default function Show() {
                 quantity: quantity
             });
         }
-        
+
         localStorage.setItem('cart', JSON.stringify(cart));
         window.dispatchEvent(new Event('cart-updated'));
-        
+
         Alert.success(`${quantity}x ${product.name} ajouté au panier !`);
-        
+
         setTimeout(() => setIsAdding(false), 1000);
     };
 
@@ -60,9 +60,9 @@ export default function Show() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-16">
                     {/* Product Image */}
                     <div className="bg-gray-50 aspect-square overflow-hidden group">
-                        <img 
-                            src={product.image} 
-                            alt={product.name} 
+                        <img
+                            src={product.image}
+                            alt={product.name}
                             className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105"
                         />
                     </div>
@@ -71,7 +71,7 @@ export default function Show() {
                     <div className="flex flex-col justify-center">
                         <p className="text-gold-600 text-xs font-bold uppercase tracking-[0.3em] mb-4">{product.category?.name}</p>
                         <h1 className="text-4xl font-serif font-bold uppercase tracking-tighter mb-6">{product.name}</h1>
-                        
+
                         <div className="flex items-center space-x-4 mb-8">
                             {product.discount_price ? (
                                 <>
@@ -90,21 +90,21 @@ export default function Show() {
                         {/* Quantity & Add to Cart */}
                         <div className="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4 mb-12">
                             <div className="flex items-center border border-gray-200 h-14">
-                                <button 
+                                <button
                                     onClick={() => setQuantity(Math.max(1, quantity - 1))}
                                     className="px-4 h-full hover:bg-gray-50 transition-colors"
                                 >
                                     <Minus className="w-4 h-4" />
                                 </button>
                                 <span className="px-6 font-bold text-lg w-16 text-center">{quantity}</span>
-                                <button 
+                                <button
                                     onClick={() => setQuantity(quantity + 1)}
                                     className="px-4 h-full hover:bg-gray-50 transition-colors"
                                 >
                                     <Plus className="w-4 h-4" />
                                 </button>
                             </div>
-                            <button 
+                            <button
                                 onClick={addToCart}
                                 disabled={isAdding}
                                 className={`flex-grow h-14 uppercase tracking-[0.2em] font-bold transition-all flex items-center justify-center space-x-3 shadow-lg ${isAdding ? 'bg-green-600 text-white' : 'bg-black text-white hover:bg-gold-700'}`}

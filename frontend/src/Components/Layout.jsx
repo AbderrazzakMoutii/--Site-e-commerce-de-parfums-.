@@ -13,7 +13,7 @@ export default function Layout({ children }) {
     const [categories, setCategories] = useState([]);
 
     useEffect(() => {
-        axios.get(' parfumsbackend-37w4rax8.b4a.run/api/categories')
+        axios.get(' projetparfums-production.up.railway.app/api/categories')
             .then(res => setCategories(res.data.categories))
             .catch(console.error);
     }, []);
@@ -65,7 +65,7 @@ export default function Layout({ children }) {
                         {/* Desktop Navigation */}
                         <nav className="hidden sm:flex space-x-10 items-center h-full">
                             <Link to="/" className="text-[11px] font-bold hover:text-gold-600 transition-colors uppercase tracking-[0.2em]">Accueil</Link>
-                            
+
                             <div className="relative group h-full flex items-center">
                                 <Link to="/shop" className="text-[11px] font-bold hover:text-gold-600 transition-colors uppercase tracking-[0.2em] flex items-center gap-1">
                                     Nos Collections <ChevronDown className="w-3 h-3 group-hover:rotate-180 transition-transform" />
@@ -173,7 +173,7 @@ export default function Layout({ children }) {
                             <h2 className="text-xl font-serif font-bold uppercase tracking-widest">Votre Panier</h2>
                             <button onClick={() => setIsCartOpen(false)}><X className="w-6 h-6 hover:rotate-90 transition-transform" /></button>
                         </div>
-                        
+
                         <div className="flex-grow overflow-y-auto p-6">
                             {cart.length === 0 ? (
                                 <div className="h-full flex flex-col items-center justify-center text-gray-400">
@@ -208,7 +208,7 @@ export default function Layout({ children }) {
                                     <span className="text-gray-600 uppercase tracking-widest text-sm">Sous-total</span>
                                     <span className="text-xl font-bold">{cartTotal.toFixed(2)} DH</span>
                                 </div>
-                                <Link 
+                                <Link
                                     to={user ? "/checkout" : "/login"}
                                     className="w-full bg-black text-white py-4 uppercase tracking-[0.2em] font-bold text-center block hover:bg-gold-700 transition-colors"
                                     onClick={() => setIsCartOpen(false)}

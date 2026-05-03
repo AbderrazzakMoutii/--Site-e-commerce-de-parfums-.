@@ -11,10 +11,10 @@ export default function Index() {
     const [categories, setCategories] = useState([]);
 
     useEffect(() => {
-        const url = currentCategory 
-            ? ` parfumsbackend-37w4rax8.b4a.run/api/shop?category=${currentCategory}`
-            : ' parfumsbackend-37w4rax8.b4a.run/api/shop';
-        
+        const url = currentCategory
+            ? ` projetparfums-production.up.railway.app/api/shop?category=${currentCategory}`
+            : ' projetparfums-production.up.railway.app/api/shop';
+
         axios.get(url)
             .then(response => {
                 setProducts(response.data.products);
@@ -41,16 +41,16 @@ export default function Index() {
             <div className="sticky top-20 z-30 bg-white border-b border-gray-100 shadow-sm">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="flex items-center justify-center space-x-8 py-6 overflow-x-auto no-scrollbar">
-                        <Link 
-                            to="/shop" 
+                        <Link
+                            to="/shop"
                             className={`text-xs uppercase tracking-[0.2em] whitespace-nowrap transition-all pb-2 border-b-2 ${!currentCategory ? 'border-black text-black font-bold' : 'border-transparent text-gray-400 hover:text-black'}`}
                         >
                             Tous les parfums
                         </Link>
                         {categories.map((cat) => (
-                            <Link 
+                            <Link
                                 key={cat.id}
-                                to={`/shop?category=${cat.slug}`} 
+                                to={`/shop?category=${cat.slug}`}
                                 className={`text-xs uppercase tracking-[0.2em] whitespace-nowrap transition-all pb-2 border-b-2 ${currentCategory === cat.slug ? 'border-black text-black font-bold' : 'border-transparent text-gray-400 hover:text-black'}`}
                             >
                                 {cat.name}
@@ -80,9 +80,9 @@ export default function Index() {
                         {products.map((product) => (
                             <div key={product.id} className="group bg-white p-4 rounded-2xl shadow-sm hover:shadow-2xl transition-all duration-700">
                                 <Link to={`/products/${product.slug}`} className="block relative overflow-hidden bg-gray-50 aspect-[4/5] rounded-xl mb-6">
-                                    <img 
-                                        src={product.image} 
-                                        alt={product.name} 
+                                    <img
+                                        src={product.image}
+                                        alt={product.name}
                                         className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000"
                                     />
                                     {product.discount_price && (
