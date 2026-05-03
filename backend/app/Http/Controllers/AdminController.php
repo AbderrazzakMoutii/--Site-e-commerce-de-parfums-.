@@ -11,7 +11,6 @@ use Illuminate\Support\Str;
 
 class AdminController extends Controller
 {
-    // Dashboard stats
     public function dashboard()
     {
         return response()->json([
@@ -24,7 +23,6 @@ class AdminController extends Controller
         ]);
     }
 
-    // List all users
     public function users()
     {
         return response()->json([
@@ -32,7 +30,6 @@ class AdminController extends Controller
         ]);
     }
 
-    // Delete a user
     public function deleteUser(User $user)
     {
         if ($user->is_admin) {
@@ -42,7 +39,6 @@ class AdminController extends Controller
         return response()->json(['message' => 'Utilisateur supprimé avec succès.']);
     }
 
-    // List all products
     public function products()
     {
         return response()->json([
@@ -51,7 +47,6 @@ class AdminController extends Controller
         ]);
     }
 
-    // Create a new product
     public function storeProduct(Request $request)
     {
         $validated = $request->validate([
@@ -68,8 +63,8 @@ class AdminController extends Controller
         $validated['slug'] = Str::slug($validated['name']) . '-' . uniqid();
 
         if ($request->hasFile('image')) {
-            $path = $request->file('image')->store('products', 'public');
-            $validated['image'] = '/storage/' . $path;
+            $path = $request->file('image')->store('products', 's3');
+            $validated['image'] = 'https://xjuragddslxazxwpxmxn.storage.supabase.co/storage/v1/object/public/products/' . $path;
         }
 
         $product = Product::create($validated);
@@ -78,7 +73,6 @@ class AdminController extends Controller
         return response()->json(['product' => $product, 'message' => 'Produit créé avec succès.'], 201);
     }
 
-    // Update a product
     public function updateProduct(Request $request, Product $product)
     {
         $validated = $request->validate([
@@ -94,8 +88,8 @@ class AdminController extends Controller
         $validated['is_featured'] = filter_var($request->is_featured, FILTER_VALIDATE_BOOLEAN);
 
         if ($request->hasFile('image')) {
-            $path = $request->file('image')->store('products', 'public');
-            $validated['image'] = '/storage/' . $path;
+            $path = $request->file('image')->store('products', 's3');
+            $validated['image'] = 'https://xjuragddslxazxwpxmxn.storage.supabase.co/storage/v1/object/public/products/' . $path;
         }
 
         $product->update($validated);
@@ -104,14 +98,12 @@ class AdminController extends Controller
         return response()->json(['product' => $product, 'message' => 'Produit mis à jour.']);
     }
 
-    // Delete a product
     public function destroyProduct(Product $product)
     {
         $product->delete();
         return response()->json(['message' => 'Produit supprimé avec succès.']);
     }
 
-    // List all orders
     public function orders()
     {
         return response()->json([
@@ -119,7 +111,6 @@ class AdminController extends Controller
         ]);
     }
 
-    // Update order status
     public function updateOrder(Request $request, Order $order)
     {
         $validated = $request->validate([
@@ -130,8 +121,6 @@ class AdminController extends Controller
 
         return response()->json(['message' => 'Statut de la commande mis à jour.']);
     }
-
-    // ─── Categories Management ────────────────────────────────────
 
     public function indexCategories()
     {
@@ -150,8 +139,8 @@ class AdminController extends Controller
         $validated['slug'] = Str::slug($validated['name']) . '-' . uniqid();
 
         if ($request->hasFile('image')) {
-            $path = $request->file('image')->store('categories', 'public');
-            $validated['image'] = '/storage/' . $path;
+            $path = $request->file('image')->store('categories', 's3');
+            $validated['image'] = 'https://xjuragddslxazxwpxmxn.storage.supabase.co/storage/v1/object/public/products/categories/' . $path;
         }
 
         $category = Category::create($validated);
@@ -165,8 +154,8 @@ class AdminController extends Controller
         ]);
 
         if ($request->hasFile('image')) {
-            $path = $request->file('image')->store('categories', 'public');
-            $validated['image'] = '/storage/' . $path;
+            $path = $request->file('image')->store('categories', 's3');
+            $validated['image'] = 'https://xjuragddslxazxwpxmxn.storage.supabase.co/storage/v1/object/public/products/categories/' . $path;
         }
 
         $category->update($validated);
