@@ -58,13 +58,13 @@ class AdminController extends Controller
             'stock'          => 'required|integer|min:0',
             'is_featured'    => 'nullable',
         ]);
-        
+
         $validated['is_featured'] = filter_var($request->is_featured, FILTER_VALIDATE_BOOLEAN);
         $validated['slug'] = Str::slug($validated['name']) . '-' . uniqid();
 
         if ($request->hasFile('image')) {
             $path = $request->file('image')->store('products', 's3');
-            $validated['image'] = 'https://xjuragddslxazxwpxmxn.storage.supabase.co/storage/v1/object/public/products/' . $path;
+            $validated['image'] = 'https://xjuragddslxazxwpxmxn.supabase.co/storage/v1/object/public/products/' . $path;
         }
 
         $product = Product::create($validated);
@@ -84,12 +84,12 @@ class AdminController extends Controller
             'stock'          => 'required|integer|min:0',
             'is_featured'    => 'nullable',
         ]);
-        
+
         $validated['is_featured'] = filter_var($request->is_featured, FILTER_VALIDATE_BOOLEAN);
 
         if ($request->hasFile('image')) {
             $path = $request->file('image')->store('products', 's3');
-            $validated['image'] = 'https://xjuragddslxazxwpxmxn.storage.supabase.co/storage/v1/object/public/products/' . $path;
+            $validated['image'] = 'https://xjuragddslxazxwpxmxn.supabase.co/storage/v1/object/public/products/' . $path;
         }
 
         $product->update($validated);
@@ -140,7 +140,7 @@ class AdminController extends Controller
 
         if ($request->hasFile('image')) {
             $path = $request->file('image')->store('categories', 's3');
-            $validated['image'] = 'https://xjuragddslxazxwpxmxn.storage.supabase.co/storage/v1/object/public/products/categories/' . $path;
+            $validated['image'] = 'https://xjuragddslxazxwpxmxn.supabase.co/storage/v1/object/public/products/' . $path;
         }
 
         $category = Category::create($validated);
@@ -155,7 +155,7 @@ class AdminController extends Controller
 
         if ($request->hasFile('image')) {
             $path = $request->file('image')->store('categories', 's3');
-            $validated['image'] = 'https://xjuragddslxazxwpxmxn.storage.supabase.co/storage/v1/object/public/products/categories/' . $path;
+            $validated['image'] = 'https://xjuragddslxazxwpxmxn.supabase.co/storage/v1/object/public/products/' . $path;
         }
 
         $category->update($validated);
