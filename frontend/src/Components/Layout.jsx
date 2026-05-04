@@ -43,6 +43,19 @@ export default function Layout({ children }) {
         window.dispatchEvent(new Event('cart-updated'));
     };
 
+    const updateQuantity = (id, newQty) => {
+        const newCart = cart.map(item => {
+            if (item.id === id) {
+                const maxStock = item.stock !== undefined ? item.stock : 999;
+                return { ...item, quantity: Math.max(1, Math.min(maxStock, newQty)) };
+            }
+            return item;
+        });
+        setCart(newCart);
+        localStorage.setItem('cart', JSON.stringify(newCart));
+        window.dispatchEvent(new Event('cart-updated'));
+    };
+
     const cartTotal = cart.reduce((total, item) => total + (item.price * item.quantity), 0);
 
     return (
@@ -233,15 +246,36 @@ export default function Layout({ children }) {
                                 <div className="space-y-6">
                                     {cart.map((item) => (
                                         <div key={item.id} className="flex space-x-4 border-b border-gray-50 pb-6">
-                                            <div className="w-20 h-20 bg-gray-50 flex-shrink-0">
+                                            <div className="w-20 h-20 bg-gray-50 flex-shrink-0 rounded-xl overflow-hidden">
                                                 <img loading="lazy" src={item.image} alt={item.name} className="w-full h-full object-cover" />
                                             </div>
                                             <div className="flex-grow">
-                                                <h3 className="text-sm font-bold uppercase">{item.name}</h3>
-                                                <p className="text-xs text-gray-500 mb-2">{item.quantity} x {item.price} DH</p>
-                                                <button onClick={() => removeFromCart(item.id)} className="text-xs text-red-500 hover:underline">Supprimer</button>
+                                                <h3 className="text-sm font-bold uppercase tracking-wider mb-1">{item.name}</h3>
+                                                <p className="text-xs text-gold-600 font-bold mb-3">{item.price} DH</p>
+                                                
+                                                <div className="flex items-center gap-4">
+                                                    <div className="flex items-center border border-gray-200 rounded-lg overflow-hidden h-8">
+                                                        <button 
+                                                            onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                                                            className="px-2 hover:bg-gray-100 transition-colors border-r border-gray-200"
+                                                        >
+                                                            <Minus className="w-3 h-3" />
+                                                        </button>
+                                                        <span className="px-3 text-xs font-bold">{item.quantity}</span>
+                                                        <button 
+                                                            onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                                                            className="px-2 hover:bg-gray-100 transition-colors border-l border-gray-200"
+                                                        >
+                                                            <Plus className="w-3 h-3" />
+                                                        </button>
+                                                    </div>
+                                                    <button onClick={() => removeFromCart(item.id)} className="text-[10px] uppercase tracking-widest font-bold text-red-400 hover:text-red-600 transition-colors">Supprimer</button>
+                                                </div>
+                                                {item.stock !== undefined && item.quantity >= item.stock && (
+                                                    <p className="text-[9px] text-orange-500 font-bold uppercase mt-2">Stock maximum atteint</p>
+                                                )}
                                             </div>
-                                            <div className="text-sm font-bold">
+                                            <div className="text-sm font-bold text-black whitespace-nowrap">
                                                 {(item.price * item.quantity).toFixed(2)} DH
                                             </div>
                                         </div>

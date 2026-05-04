@@ -61,7 +61,8 @@ export default function Show() {
                 name: product.name,
                 price: product.discount_price || product.price,
                 image: product.image,
-                quantity: quantity
+                quantity: quantity,
+                stock: product.stock
             });
         }
 
@@ -112,9 +113,29 @@ export default function Show() {
                             <p>{product.description}</p>
                         </div>
 
+                        {/* Stock Status */}
+                        <div className="mb-8">
+                            {product.stock > 10 ? (
+                                <span className="text-[10px] font-bold uppercase tracking-widest text-green-600 bg-green-50 px-3 py-1.5 rounded-full border border-green-100 flex items-center w-fit gap-2">
+                                    <div className="w-1.5 h-1.5 bg-green-600 rounded-full animate-pulse"></div>
+                                    En stock (Disponible)
+                                </span>
+                            ) : product.stock > 0 ? (
+                                <span className="text-[10px] font-bold uppercase tracking-widest text-orange-600 bg-orange-50 px-3 py-1.5 rounded-full border border-orange-100 flex items-center w-fit gap-2">
+                                    <div className="w-1.5 h-1.5 bg-orange-600 rounded-full animate-pulse"></div>
+                                    Stock limité (Plus que {product.stock})
+                                </span>
+                            ) : (
+                                <span className="text-[10px] font-bold uppercase tracking-widest text-red-600 bg-red-50 px-3 py-1.5 rounded-full border border-red-100 flex items-center w-fit gap-2">
+                                    <div className="w-1.5 h-1.5 bg-red-600 rounded-full"></div>
+                                    Rupture de stock
+                                </span>
+                            )}
+                        </div>
+
                         {/* Quantity & Add to Cart */}
                         <div className="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4 mb-12">
-                            <div className="flex items-center border border-gray-200 h-14">
+                            <div className={`flex items-center border border-gray-200 h-14 ${product.stock <= 0 ? 'opacity-50 pointer-events-none' : ''}`}>
                                 <button
                                     onClick={() => setQuantity(Math.max(1, quantity - 1))}
                                     className="px-4 h-full hover:bg-gray-50 transition-colors"
@@ -123,7 +144,7 @@ export default function Show() {
                                 </button>
                                 <span className="px-6 font-bold text-lg w-16 text-center">{quantity}</span>
                                 <button
-                                    onClick={() => setQuantity(quantity + 1)}
+                                    onClick={() => setQuantity(Math.min(product.stock, quantity + 1))}
                                     className="px-4 h-full hover:bg-gray-50 transition-colors"
                                 >
                                     <Plus className="w-4 h-4" />
@@ -131,11 +152,11 @@ export default function Show() {
                             </div>
                             <button
                                 onClick={addToCart}
-                                disabled={isAdding}
-                                className={`flex-grow h-14 uppercase tracking-[0.2em] font-bold transition-all flex items-center justify-center space-x-3 shadow-lg ${isAdding ? 'bg-green-600 text-white' : 'bg-black text-white hover:bg-gold-700'}`}
+                                disabled={isAdding || product.stock <= 0}
+                                className={`flex-grow h-14 uppercase tracking-[0.2em] font-bold transition-all flex items-center justify-center space-x-3 shadow-lg ${isAdding ? 'bg-green-600 text-white' : product.stock <= 0 ? 'bg-gray-200 text-gray-400 cursor-not-allowed shadow-none' : 'bg-black text-white hover:bg-gold-700'}`}
                             >
                                 <ShoppingBag className="w-5 h-5" />
-                                <span>{isAdding ? 'Ajouté !' : 'Ajouter au panier'}</span>
+                                <span>{product.stock <= 0 ? 'Indisponible' : isAdding ? 'Ajouté !' : 'Ajouter au panier'}</span>
                             </button>
                         </div>
 

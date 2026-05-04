@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\Product;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\DB;
@@ -36,10 +37,23 @@ class CheckoutController extends Controller
             DB::beginTransaction();
 
             $totalAmount = 0;
+            
+            // 1. First pass: Validate stock for ALL items
             foreach ($request->cart as $item) {
+                $product = Product::lockForUpdate()->find($item['id']);
+                
+                if (!$product) {
+                    throw new \Exception("Le produit '{$item['name']}' n'existe plus.");
+                }
+
+                if ($product->stock < $item['quantity']) {
+                    throw new \Exception("Désolé, le stock pour '{$product->name}' est insuffisant ({$product->stock} restant).");
+                }
+
                 $totalAmount += $item['price'] * $item['quantity'];
             }
 
+            // 2. Create the order
             $order = Order::create([
                 'user_id' => auth()->id(),
                 'customer_name' => $validated['customer_name'],
@@ -51,13 +65,19 @@ class CheckoutController extends Controller
                 'payment_method' => 'cod',
             ]);
 
+            // 3. Second pass: Create items and decrement stock
             foreach ($request->cart as $item) {
+                $product = Product::find($item['id']);
+                
                 OrderItem::create([
                     'order_id' => $order->id,
                     'product_id' => $item['id'],
                     'quantity' => $item['quantity'],
                     'price' => $item['price'],
                 ]);
+
+                // Decrement stock
+                $product->decrement('stock', $item['quantity']);
             }
 
             DB::commit();
