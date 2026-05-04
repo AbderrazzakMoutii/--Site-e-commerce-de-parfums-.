@@ -618,6 +618,17 @@ function Orders() {
         }
     };
 
+    const deleteOrder = async (id) => {
+        if (!window.confirm('Êtes-vous sûr de vouloir supprimer cette commande ?')) return;
+        try {
+            await axios.delete(`${API}/orders/${id}`);
+            setOrders(orders.filter(o => o.id !== id));
+            Alert.success('Commande supprimée.');
+        } catch (err) {
+            Alert.error('Erreur lors de la suppression.');
+        }
+    };
+
     const statusOptions = ['pending', 'processing', 'shipped', 'delivered', 'cancelled'];
     const statusColors = {
         pending: 'bg-yellow-100 text-yellow-700',
@@ -669,26 +680,35 @@ function Orders() {
                             </div>
                             <div className="text-right">
                                 <p className="text-2xl font-bold text-gray-800">{o.total_amount} DH</p>
-                                <div className="relative mt-2 inline-block text-left">
-                                    <select
-                                        value={o.status}
-                                        onChange={e => updateStatus(o.id, e.target.value)}
-                                        className={`appearance-none pr-10 pl-4 py-2 rounded-xl text-[10px] font-bold uppercase tracking-widest border-2 transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-offset-1 ${o.status === 'pending' ? 'bg-yellow-50 border-yellow-200 text-yellow-700 focus:ring-yellow-400' :
-                                            o.status === 'processing' ? 'bg-blue-50 border-blue-200 text-blue-700 focus:ring-blue-400' :
-                                                o.status === 'shipped' ? 'bg-purple-50 border-purple-200 text-purple-700 focus:ring-purple-400' :
-                                                    o.status === 'delivered' ? 'bg-green-50 border-green-200 text-green-700 focus:ring-green-400' :
-                                                        'bg-red-50 border-red-200 text-red-700 focus:ring-red-400'
-                                            }`}
-                                    >
-                                        <option value="pending">En attente</option>
-                                        <option value="processing">Préparation</option>
-                                        <option value="shipped">Expédiée</option>
-                                        <option value="delivered">Livrée</option>
-                                        <option value="cancelled">Annulée</option>
-                                    </select>
-                                    <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none opacity-50">
-                                        <ChevronDown className="w-3 h-3" />
+                                <div className="flex items-center justify-end gap-2 mt-2">
+                                    <div className="relative text-left">
+                                        <select
+                                            value={o.status}
+                                            onChange={e => updateStatus(o.id, e.target.value)}
+                                            className={`appearance-none pr-10 pl-4 py-2 rounded-xl text-[10px] font-bold uppercase tracking-widest border-2 transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-offset-1 ${o.status === 'pending' ? 'bg-yellow-50 border-yellow-200 text-yellow-700 focus:ring-yellow-400' :
+                                                o.status === 'processing' ? 'bg-blue-50 border-blue-200 text-blue-700 focus:ring-blue-400' :
+                                                    o.status === 'shipped' ? 'bg-purple-50 border-purple-200 text-purple-700 focus:ring-purple-400' :
+                                                        o.status === 'delivered' ? 'bg-green-50 border-green-200 text-green-700 focus:ring-green-400' :
+                                                            'bg-red-50 border-red-200 text-red-700 focus:ring-red-400'
+                                                }`}
+                                        >
+                                            <option value="pending">En attente</option>
+                                            <option value="processing">Préparation</option>
+                                            <option value="shipped">Expédiée</option>
+                                            <option value="delivered">Livrée</option>
+                                            <option value="cancelled">Annulée</option>
+                                        </select>
+                                        <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none opacity-50">
+                                            <ChevronDown className="w-3 h-3" />
+                                        </div>
                                     </div>
+                                    <button
+                                        onClick={() => deleteOrder(o.id)}
+                                        className="p-2.5 bg-red-50 text-red-500 rounded-xl hover:bg-red-500 hover:text-white transition-all shadow-sm"
+                                        title="Supprimer la commande"
+                                    >
+                                        <Trash2 className="w-4 h-4" />
+                                    </button>
                                 </div>
                             </div>
                         </div>

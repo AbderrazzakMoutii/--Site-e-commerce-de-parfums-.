@@ -171,4 +171,10 @@ class AdminController extends Controller
         $category->delete();
         return response()->json(['message' => 'Catégorie supprimée.']);
     }
+
+    public function deleteOrder(Order $order)
+    {
+        $order->delete();
+        return response()->json(['message' => 'Commande supprimée avec succès.']);
+    }
 }

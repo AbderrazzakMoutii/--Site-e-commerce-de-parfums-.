@@ -50,6 +50,7 @@ Route::middleware(['auth:sanctum', 'admin.token'])->prefix('admin')->group(funct
     // Orders
     Route::get('/orders', [AdminController::class, 'orders']);
     Route::put('/orders/{order}/status', [AdminController::class, 'updateOrder']);
+    Route::delete('/orders/{order}', [AdminController::class, 'deleteOrder']);
 
     // Users
     Route::get('/users', [AdminController::class, 'users']);
