@@ -93,6 +93,35 @@ function Dashboard() {
     return (
         <div className="p-4 sm:p-8">
             <h2 className="text-2xl font-bold mb-8 text-gray-800">Tableau de bord</h2>
+
+            {/* Low Stock Alerts */}
+            {stats.low_stock_products?.length > 0 && (
+                <div className="mb-10 space-y-3">
+                    <h3 className="text-xs font-bold text-red-500 uppercase tracking-[0.2em] mb-4 flex items-center gap-2">
+                        <div className="w-2 h-2 bg-red-500 rounded-full animate-ping"></div>
+                        Alertes Stock Faible ({stats.low_stock_products.length})
+                    </h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {stats.low_stock_products.map(p => (
+                            <div key={p.id} className="bg-red-50 border border-red-100 rounded-2xl p-4 flex items-center justify-between group hover:bg-red-100 transition-colors">
+                                <div className="flex items-center gap-4">
+                                    <div className="w-12 h-12 bg-white rounded-xl overflow-hidden shadow-sm">
+                                        <img src={p.image} className="w-full h-full object-cover" alt="" />
+                                    </div>
+                                    <div>
+                                        <p className="font-bold text-gray-900 text-sm">{p.name}</p>
+                                        <p className="text-xs text-red-600 font-medium">Seulement {p.stock} unités restantes</p>
+                                    </div>
+                                </div>
+                                <Link to="/admin/products" className="bg-white text-red-600 p-2 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity shadow-sm">
+                                    <Edit2 className="w-4 h-4" />
+                                </Link>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            )}
+
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-10">
                 {cards.map(c => (
                     <div key={c.label} className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 hover:shadow-md transition-shadow">

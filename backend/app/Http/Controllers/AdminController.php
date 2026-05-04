@@ -20,6 +20,7 @@ class AdminController extends Controller
             'total_revenue'  => Order::where('status', '!=', 'cancelled')->sum('total_amount'),
             'pending_orders' => Order::where('status', 'pending')->count(),
             'recent_orders'  => Order::latest()->take(5)->get(),
+            'low_stock_products' => Product::where('stock', '<', 5)->get(),
         ]);
     }
 
