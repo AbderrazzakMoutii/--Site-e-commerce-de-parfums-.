@@ -264,7 +264,7 @@ export default function Layout({ children }) {
                             <div className="flex flex-col space-y-4">
                                 <div className="flex items-center space-x-3 text-gray-400 text-sm">
                                     <Phone className="w-4 h-4 text-gold-500" />
-                                    <a href="tel:0644005600" className="hover:text-gold-500 transition-colors">0644005600</a>
+                                    <a href="tel:0663894748" className="hover:text-gold-500 transition-colors">0663894748</a>
                                 </div>
                                 <div className="flex items-center space-x-3 text-gray-400 text-sm">
                                     <Mail className="w-4 h-4 text-gold-500" />

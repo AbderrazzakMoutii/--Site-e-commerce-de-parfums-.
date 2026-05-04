@@ -186,13 +186,13 @@ export default function Home() {
                             </div>
 
                             <div className="space-y-6">
-                                <a href="tel:0644005600" className="group flex items-center gap-6 p-6 bg-white/5 border border-white/10 rounded-3xl hover:bg-white/10 hover:border-gold-500/50 transition-all duration-500">
+                                <a href="tel:0663894748" className="group flex items-center gap-6 p-6 bg-white/5 border border-white/10 rounded-3xl hover:bg-white/10 hover:border-gold-500/50 transition-all duration-500">
                                     <div className="w-16 h-16 bg-gold-600 rounded-2xl flex items-center justify-center shadow-lg shadow-gold-600/20 group-hover:scale-110 transition-transform">
                                         <Phone className="w-7 h-7 text-white" />
                                     </div>
                                     <div>
                                         <span className="text-[10px] font-bold uppercase tracking-widest text-gray-500 block mb-1">Téléphone Direct</span>
-                                        <span className="text-2xl font-bold tracking-tighter">06 44 00 56 00</span>
+                                        <span className="text-2xl font-bold tracking-tighter">06 63 89 47 48</span>
                                     </div>
                                 </a>
 
