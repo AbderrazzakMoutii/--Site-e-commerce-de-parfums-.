@@ -633,6 +633,106 @@ function Orders() {
         }
     };
 
+    const handlePrint = (order) => {
+        const printWindow = window.open('', '_blank', 'width=800,height=900');
+        const itemsHtml = order.items.map(item => `
+            <tr>
+                <td style="padding: 12px; border-bottom: 1px solid #eee;">${item.product?.name || 'Produit'}</td>
+                <td style="padding: 12px; border-bottom: 1px solid #eee; text-align: center;">${item.quantity}</td>
+                <td style="padding: 12px; border-bottom: 1px solid #eee; text-align: right;">${item.price} MAD</td>
+                <td style="padding: 12px; border-bottom: 1px solid #eee; text-align: right;">${item.price * item.quantity} MAD</td>
+            </tr>
+        `).join('');
+
+        const html = `
+            <html>
+                <head>
+                    <title>Facture #${order.id}</title>
+                    <style>
+                        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap');
+                        body { font-family: 'Inter', sans-serif; color: #333; line-height: 1.6; padding: 40px; margin: 0; }
+                        .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 60px; }
+                        .logo { font-size: 24px; font-weight: bold; letter-spacing: 2px; }
+                        .gold { color: #d4af37; }
+                        .invoice-info { text-align: right; }
+                        .grid { display: grid; grid-template-cols: 1fr 1fr; gap: 40px; margin-bottom: 40px; }
+                        .section-title { font-size: 10px; font-weight: bold; text-transform: uppercase; letter-spacing: 2px; color: #999; margin-bottom: 10px; border-bottom: 1px solid #eee; padding-bottom: 5px; }
+                        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+                        th { background: #f9f9f9; padding: 12px; text-align: left; font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: #666; }
+                        .total-section { margin-top: 40px; text-align: right; }
+                        .total-amount { font-size: 28px; font-weight: bold; color: #000; }
+                        .footer { margin-top: 80px; text-align: center; font-size: 10px; color: #999; border-top: 1px solid #eee; padding-top: 20px; }
+                        @media print { body { padding: 20px; } }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <div class="logo">MOUTII<span class="gold">PARFUMS</span></div>
+                        <div class="invoice-info">
+                            <h1 style="margin: 0; font-size: 32px; letter-spacing: -1px;">FACTURE</h1>
+                            <p style="margin: 5px 0; color: #d4af37; font-weight: bold;">#${order.id.toString().padStart(5, '0')}</p>
+                            <p style="margin: 0; font-size: 12px; color: #666;">Date: ${new Date(order.created_at).toLocaleDateString('fr-FR')}</p>
+                        </div>
+                    </div>
+
+                    <div class="grid">
+                        <div>
+                            <div class="section-title">Client</div>
+                            <p style="margin: 0; font-size: 18px; font-weight: bold;">${order.customer_name}</p>
+                            <p style="margin: 5px 0; font-size: 14px; color: #666;">${order.customer_email}</p>
+                            <p style="margin: 0; font-size: 14px; color: #666;">${order.customer_phone}</p>
+                        </div>
+                        <div>
+                            <div class="section-title">Livraison</div>
+                            <p style="margin: 0; font-size: 14px; font-weight: 500; color: #444;">${order.customer_address}</p>
+                            <div style="margin-top: 15px; padding: 10px; background: #fcfcfc; border: 1px solid #f0f0f0; border-radius: 8px;">
+                                <p style="margin: 0; font-size: 11px; color: #999; text-transform: uppercase;">Paiement</p>
+                                <p style="margin: 2px 0 0; font-size: 13px; font-weight: bold;">Cash à la livraison</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Produit</th>
+                                <th style="text-align: center;">Qté</th>
+                                <th style="text-align: right;">Prix unit.</th>
+                                <th style="text-align: right;">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${itemsHtml}
+                        </tbody>
+                    </table>
+
+                    <div class="total-section">
+                        <p style="margin: 0; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #999; font-weight: bold;">Total à payer</p>
+                        <div class="total-amount">${Number(order.total_amount).toLocaleString()} MAD</div>
+                    </div>
+
+                    <div class="footer">
+                        Moutii Parfums - Siège Social: Casablanca, Maroc<br>
+                        Tél: +212 6 63 89 47 48 | Email: abdooomoutiii@gmail.com<br><br>
+                        <em>Merci de votre commande. Cette facture sert de justificatif de garantie.</em>
+                    </div>
+
+                    <script>
+                        window.onload = () => { 
+                            setTimeout(() => {
+                                window.print(); 
+                                window.onafterprint = () => window.close();
+                            }, 500);
+                        };
+                    </script>
+                </body>
+            </html>
+        `;
+
+        printWindow.document.write(html);
+        printWindow.document.close();
+    };
+
     const stats = {
         total: orders.length,
         pending: orders.filter(o => o.status === 'pending').length,
@@ -666,9 +766,6 @@ function Orders() {
         <div className="p-4 sm:p-8 space-y-8">
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <h2 className="text-2xl font-bold text-gray-800">Gestion des commandes</h2>
-                <button className="flex items-center gap-2 px-4 py-2.5 bg-black text-white text-xs font-bold uppercase tracking-widest rounded-xl hover:bg-gold-600 transition-all shadow-lg shadow-black/10">
-                    <Plus className="w-4 h-4" /> Nouvelle commande
-                </button>
             </div>
 
             {/* Quick Stats */}
@@ -884,7 +981,10 @@ function Orders() {
                             <button onClick={() => setStatusModalOrder(selectedOrder)} className="flex-1 flex items-center justify-center gap-2 py-3.5 bg-black text-white text-[10px] font-bold uppercase tracking-[0.2em] rounded-xl hover:bg-gold-600 transition-all">
                                 Changer statut <ArrowUpRight className="w-4 h-4" />
                             </button>
-                            <button className="flex-1 flex items-center justify-center gap-2 py-3.5 bg-white border border-gray-200 text-gray-600 text-[10px] font-bold uppercase tracking-[0.2em] rounded-xl hover:bg-gray-50 transition-all">
+                            <button 
+                                onClick={() => handlePrint(selectedOrder)}
+                                className="flex-1 flex items-center justify-center gap-2 py-3.5 bg-white border border-gray-200 text-gray-600 text-[10px] font-bold uppercase tracking-[0.2em] rounded-xl hover:bg-gray-50 transition-all"
+                            >
                                 Imprimer facture <FileText className="w-4 h-4" />
                             </button>
                             <button onClick={() => deleteOrder(selectedOrder.id)} className="px-5 py-3.5 bg-red-50 text-red-500 rounded-xl hover:bg-red-500 hover:text-white transition-all">
