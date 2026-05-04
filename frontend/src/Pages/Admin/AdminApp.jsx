@@ -634,87 +634,128 @@ function Orders() {
     };
 
     const handlePrint = (order) => {
-        const printWindow = window.open('', '_blank', 'width=800,height=900');
+        const printWindow = window.open('', '_blank', 'width=500,height=700');
         const itemsHtml = order.items.map(item => `
-            <tr>
-                <td style="padding: 12px; border-bottom: 1px solid #eee;">${item.product?.name || 'Produit'}</td>
-                <td style="padding: 12px; border-bottom: 1px solid #eee; text-align: center;">${item.quantity}</td>
-                <td style="padding: 12px; border-bottom: 1px solid #eee; text-align: right;">${item.price} MAD</td>
-                <td style="padding: 12px; border-bottom: 1px solid #eee; text-align: right;">${item.price * item.quantity} MAD</td>
+            <tr style="font-size: 11px;">
+                <td style="padding: 6px 0; border-bottom: 1px solid #f0f0f0;">${item.product?.name || 'Produit'}</td>
+                <td style="padding: 6px 0; border-bottom: 1px solid #f0f0f0; text-align: center;">x${item.quantity}</td>
+                <td style="padding: 6px 0; border-bottom: 1px solid #f0f0f0; text-align: right; font-weight: bold;">${item.price * item.quantity} DH</td>
             </tr>
         `).join('');
 
         const html = `
             <html>
                 <head>
-                    <title>Facture #${order.id}</title>
+                    <title>Bon de Livraison #${order.id}</title>
                     <style>
-                        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap');
-                        body { font-family: 'Inter', sans-serif; color: #333; line-height: 1.6; padding: 40px; margin: 0; }
-                        .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 60px; }
-                        .logo { font-size: 24px; font-weight: bold; letter-spacing: 2px; }
+                        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
+                        body { 
+                            font-family: 'Inter', sans-serif; 
+                            color: #000; 
+                            line-height: 1.3; 
+                            padding: 20px; 
+                            margin: 0;
+                            width: 100mm; /* Adapté pour petit format / étiquette */
+                            background: #fff;
+                        }
+                        .label-container {
+                            border: 2px solid #000;
+                            padding: 15px;
+                            border-radius: 10px;
+                        }
+                        .header { 
+                            display: flex; 
+                            justify-content: space-between; 
+                            align-items: center; 
+                            margin-bottom: 20px;
+                            padding-bottom: 10px;
+                            border-bottom: 2px dashed #eee;
+                        }
+                        .logo { font-size: 14px; font-weight: 800; letter-spacing: 1px; }
                         .gold { color: #d4af37; }
-                        .invoice-info { text-align: right; }
-                        .grid { display: grid; grid-template-cols: 1fr 1fr; gap: 40px; margin-bottom: 40px; }
-                        .section-title { font-size: 10px; font-weight: bold; text-transform: uppercase; letter-spacing: 2px; color: #999; margin-bottom: 10px; border-bottom: 1px solid #eee; padding-bottom: 5px; }
-                        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
-                        th { background: #f9f9f9; padding: 12px; text-align: left; font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: #666; }
-                        .total-section { margin-top: 40px; text-align: right; }
-                        .total-amount { font-size: 28px; font-weight: bold; color: #000; }
-                        .footer { margin-top: 80px; text-align: center; font-size: 10px; color: #999; border-top: 1px solid #eee; padding-top: 20px; }
-                        @media print { body { padding: 20px; } }
+                        .order-id { font-size: 18px; font-weight: 800; margin: 0; }
+                        
+                        .section { margin-bottom: 15px; }
+                        .section-title { 
+                            font-size: 9px; 
+                            font-weight: 800; 
+                            text-transform: uppercase; 
+                            letter-spacing: 1px; 
+                            color: #777; 
+                            margin-bottom: 4px;
+                        }
+                        .client-info { font-size: 13px; font-weight: 600; }
+                        .address { font-size: 12px; margin-top: 2px; line-height: 1.4; }
+                        
+                        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+                        
+                        .total-row { 
+                            margin-top: 15px; 
+                            padding-top: 10px;
+                            border-top: 2px solid #000;
+                            display: flex;
+                            justify-content: space-between;
+                            align-items: center;
+                        }
+                        .total-amount { font-size: 20px; font-weight: 800; }
+                        
+                        .shipping-badge {
+                            display: inline-block;
+                            background: #000;
+                            color: #fff;
+                            padding: 4px 8px;
+                            font-size: 10px;
+                            font-weight: 800;
+                            text-transform: uppercase;
+                            border-radius: 4px;
+                            margin-top: 5px;
+                        }
+
+                        @media print { 
+                            body { padding: 0; }
+                            .label-container { border: 1px solid #000; }
+                        }
                     </style>
                 </head>
                 <body>
-                    <div class="header">
-                        <div class="logo">MOUTII<span class="gold">PARFUMS</span></div>
-                        <div class="invoice-info">
-                            <h1 style="margin: 0; font-size: 32px; letter-spacing: -1px;">FACTURE</h1>
-                            <p style="margin: 5px 0; color: #d4af37; font-weight: bold;">#${order.id.toString().padStart(5, '0')}</p>
-                            <p style="margin: 0; font-size: 12px; color: #666;">Date: ${new Date(order.created_at).toLocaleDateString('fr-FR')}</p>
-                        </div>
-                    </div>
-
-                    <div class="grid">
-                        <div>
-                            <div class="section-title">Client</div>
-                            <p style="margin: 0; font-size: 18px; font-weight: bold;">${order.customer_name}</p>
-                            <p style="margin: 5px 0; font-size: 14px; color: #666;">${order.customer_email}</p>
-                            <p style="margin: 0; font-size: 14px; color: #666;">${order.customer_phone}</p>
-                        </div>
-                        <div>
-                            <div class="section-title">Livraison</div>
-                            <p style="margin: 0; font-size: 14px; font-weight: 500; color: #444;">${order.customer_address}</p>
-                            <div style="margin-top: 15px; padding: 10px; background: #fcfcfc; border: 1px solid #f0f0f0; border-radius: 8px;">
-                                <p style="margin: 0; font-size: 11px; color: #999; text-transform: uppercase;">Paiement</p>
-                                <p style="margin: 2px 0 0; font-size: 13px; font-weight: bold;">Cash à la livraison</p>
+                    <div class="label-container">
+                        <div class="header">
+                            <div class="logo">MOUTII<span class="gold">PARFUMS</span></div>
+                            <div style="text-align: right;">
+                                <p class="order-id">#${order.id.toString().padStart(5, '0')}</p>
+                                <p style="font-size: 9px; color: #666; margin: 0;">${new Date(order.created_at).toLocaleDateString('fr-FR')}</p>
                             </div>
                         </div>
-                    </div>
 
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Produit</th>
-                                <th style="text-align: center;">Qté</th>
-                                <th style="text-align: right;">Prix unit.</th>
-                                <th style="text-align: right;">Total</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            ${itemsHtml}
-                        </tbody>
-                    </table>
+                        <div class="section">
+                            <div class="section-title">Destinataire</div>
+                            <div class="client-info">${order.customer_name}</div>
+                            <div class="address">
+                                📍 ${order.customer_address}<br>
+                                📞 ${order.customer_phone}
+                            </div>
+                        </div>
 
-                    <div class="total-section">
-                        <p style="margin: 0; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #999; font-weight: bold;">Total à payer</p>
-                        <div class="total-amount">${Number(order.total_amount).toLocaleString()} MAD</div>
-                    </div>
+                        <div class="section">
+                            <div class="section-title">Contenu du colis</div>
+                            <table>
+                                <tbody>
+                                    ${itemsHtml}
+                                </tbody>
+                            </table>
+                        </div>
 
-                    <div class="footer">
-                        Moutii Parfums - Siège Social: Casablanca, Maroc<br>
-                        Tél: +212 6 63 89 47 48 | Email: abdooomoutiii@gmail.com<br><br>
-                        <em>Merci de votre commande. Cette facture sert de justificatif de garantie.</em>
+                        <div class="total-row">
+                            <div>
+                                <div class="section-title" style="margin:0">Total à percevoir</div>
+                                <div class="shipping-badge">PAIEMENT À LA LIVRAISON</div>
+                            </div>
+                            <div class="total-amount">${Number(order.total_amount).toLocaleString()} DH</div>
+                        </div>
+
+                        <div style="margin-top: 15px; text-align: center; font-size: 8px; color: #999; font-style: italic;">
+                            Merci de votre achat chez Moutii Parfums.
+                        </div>
                     </div>
 
                     <script>
@@ -722,7 +763,7 @@ function Orders() {
                             setTimeout(() => {
                                 window.print(); 
                                 window.onafterprint = () => window.close();
-                            }, 500);
+                            }, 300);
                         };
                     </script>
                 </body>
