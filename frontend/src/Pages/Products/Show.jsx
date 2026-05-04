@@ -51,17 +51,24 @@ export default function Show() {
     const addToCart = () => {
         setIsAdding(true);
         const cart = JSON.parse(localStorage.getItem('cart') || '[]');
-        const existingItem = cart.find(item => item.id === product.id);
+        
+        // Use a more robust comparison for IDs
+        const existingIndex = cart.findIndex(item => String(item.id) === String(product.id));
 
-        if (existingItem) {
-            existingItem.quantity += quantity;
+        if (existingIndex !== -1) {
+            // Update existing item
+            const currentQty = cart[existingIndex].quantity;
+            const newQty = Math.min(product.stock, currentQty + quantity);
+            cart[existingIndex].quantity = newQty;
+            cart[existingIndex].stock = product.stock; // Keep stock updated
         } else {
+            // Add new item
             cart.push({
                 id: product.id,
                 name: product.name,
                 price: product.discount_price || product.price,
                 image: product.image,
-                quantity: quantity,
+                quantity: Math.min(product.stock, quantity),
                 stock: product.stock
             });
         }

@@ -23,22 +23,30 @@ export default function Checkout() {
 
     const total = cart.reduce((acc, item) => acc + item.price * item.quantity, 0);
 
-    const handleSubmit = (e) => {
+    const [isProcessing, setIsProcessing] = useState(false);
+
+    const handleSubmit = async (e) => {
         e.preventDefault();
-        axios.post('https://projetparfums-production.up.railway.app/api/checkout', {
-            customer_name: form.name,
-            customer_email: form.email,
-            customer_phone: form.phone,
-            customer_address: form.address,
-            cart: cart
-        }).then(() => {
+        if (isProcessing || cart.length === 0) return;
+        
+        setIsProcessing(true);
+        try {
+            await axios.post('https://projetparfums-production.up.railway.app/api/checkout', {
+                customer_name: form.name,
+                customer_email: form.email,
+                customer_phone: form.phone,
+                customer_address: form.address,
+                cart: cart
+            });
             localStorage.removeItem('cart');
             Alert.success('Commande reçue ! Merci de votre confiance.');
             navigate('/');
-        }).catch(error => {
+        } catch (error) {
             console.error('Erreur lors de la commande', error);
-            Alert.error('Une erreur est survenue lors de la commande.');
-        });
+            const msg = error.response?.data?.message || 'Une erreur est survenue lors de la commande.';
+            Alert.error(msg);
+            setIsProcessing(false);
+        }
     };
 
     return (
@@ -109,8 +117,12 @@ export default function Checkout() {
                             </div>
                         </div>
 
-                        <button type="submit" className="w-full bg-black text-white py-5 sm:py-6 rounded-2xl font-bold uppercase tracking-[0.3em] text-xs sm:text-sm hover:bg-gold-600 shadow-xl shadow-black/10 transition-all active:scale-[0.98]">
-                            Confirmer la commande
+                        <button 
+                            type="submit" 
+                            disabled={isProcessing}
+                            className={`w-full py-5 sm:py-6 rounded-2xl font-bold uppercase tracking-[0.3em] text-xs sm:text-sm shadow-xl transition-all active:scale-[0.98] ${isProcessing ? 'bg-gray-400 cursor-not-allowed' : 'bg-black text-white hover:bg-gold-600 shadow-black/10'}`}
+                        >
+                            {isProcessing ? 'Traitement en cours...' : 'Confirmer la commande'}
                         </button>
                     </form>
                 </div>
