@@ -6,7 +6,7 @@ import Alert from '../../utils/Alert';
 import { LayoutDashboard, ShoppingBag, Layers, Package, Clock, DollarSign, Edit2, Trash2, ChevronDown, Users as UsersIcon, LogOut } from 'lucide-react';
 import { AdminStatsSkeleton, AdminTableSkeleton } from '../../Components/Skeleton';
 
-const API = ' https://projetparfums-production.up.railway.app/api/admin';
+const API = 'https://projetparfums-production.up.railway.app/api/admin';
 
 // ─── Sidebar ─────────────────────────────────────────────────
 function Sidebar({ onLogout }) {
@@ -140,13 +140,15 @@ function Products() {
     const [editing, setEditing] = useState(null);
     const [form, setForm] = useState({ name: '', category_id: '', description: '', price: '', discount_price: '', stock: '', is_featured: false, image: null });
     const [imagePreview, setImagePreview] = useState(null);
-    const [loading, setLoading] = useState(false);
+    const [loading, setLoading] = useState(true);
+    const [fetching, setFetching] = useState(false);
 
     const load = () => {
+        setLoading(true);
         axios.get(`${API}/products`).then(r => {
             setProducts(r.data.products);
             setCategories(r.data.categories);
-        });
+        }).finally(() => setLoading(false));
     };
 
     useEffect(() => { load(); }, []);
@@ -175,7 +177,7 @@ function Products() {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        setLoading(true);
+        setFetching(true);
 
         try {
             const formData = new FormData();
@@ -203,8 +205,9 @@ function Products() {
             const msg = err.response?.data?.message || 'Une erreur est survenue lors de l\'enregistrement.';
             Alert.error(msg);
         } finally {
-            setLoading(false);
+            setFetching(false);
         }
+    };
     const handleDelete = async (id, name) => {
         const result = await Alert.confirm(`Voulez-vous vraiment supprimer "${name}" ? Cette action est irréversible.`);
         if (!result.isConfirmed) return;
@@ -221,7 +224,7 @@ function Products() {
         }
     };
 
-    if (products.length === 0 && !showForm) return (
+    if (loading && !showForm) return (
         <div className="p-8">
             <div className="flex justify-between items-center mb-8">
                 <h2 className="text-2xl font-bold text-gray-800">Gestion des Produits</h2>
@@ -332,9 +335,9 @@ function Products() {
                                     className="px-6 py-3 text-gray-500 font-bold hover:text-gray-800 transition-colors">
                                     Annuler
                                 </button>
-                                <button type="submit" disabled={loading}
+                                <button type="submit" disabled={fetching}
                                     className="bg-black hover:bg-gray-800 text-white font-bold px-8 py-3 rounded-xl transition-all disabled:opacity-50 flex items-center gap-2 shadow-lg shadow-black/20">
-                                    {loading ? (
+                                    {fetching ? (
                                         <svg className="animate-spin h-5 w-5 text-white" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
                                     ) : (
                                         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path></svg>
@@ -402,10 +405,12 @@ function Categories() {
     const [editing, setEditing] = useState(null);
     const [form, setForm] = useState({ name: '', image: null });
     const [imagePreview, setImagePreview] = useState(null);
-    const [loading, setLoading] = useState(false);
+    const [loading, setLoading] = useState(true);
+    const [fetching, setFetching] = useState(false);
 
     const load = () => {
-        axios.get(`${API}/categories`).then(r => setCategories(r.data.categories));
+        setLoading(true);
+        axios.get(`${API}/categories`).then(r => setCategories(r.data.categories)).finally(() => setLoading(false));
     };
 
     useEffect(() => { load(); }, []);
@@ -420,7 +425,7 @@ function Categories() {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        setLoading(true);
+        setFetching(true);
         try {
             const formData = new FormData();
             formData.append('name', form.name);
@@ -435,7 +440,7 @@ function Categories() {
         } catch (err) {
             Alert.error(err.response?.data?.message || 'Une erreur est survenue.');
         } finally {
-            setLoading(false);
+            setFetching(false);
         }
     };
 
@@ -452,7 +457,7 @@ function Categories() {
         }
     };
 
-    if (categories.length === 0 && !showForm) return (
+    if (loading && !showForm) return (
         <div className="p-8">
             <div className="flex justify-between items-center mb-8">
                 <h2 className="text-2xl font-bold text-gray-800">Gestion des Catégories</h2>
@@ -505,8 +510,8 @@ function Categories() {
                                 <input required value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} className="w-full bg-gray-50/50 border border-gray-200 rounded-xl px-4 py-4 text-base font-medium focus:outline-none focus:border-gold-500 focus:ring-4 focus:ring-gold-500/10 transition-all placeholder-gray-300" placeholder="Ex: Coffrets Cadeaux" />
                             </div>
                             <div className="flex gap-4 pt-4">
-                                <button type="submit" disabled={loading} className="flex-1 bg-black text-white py-4 rounded-xl font-bold disabled:opacity-50">
-                                    {loading ? '...' : (editing ? 'Sauvegarder' : 'Créer')}
+                                <button type="submit" disabled={fetching} className="flex-1 bg-black text-white py-4 rounded-xl font-bold disabled:opacity-50">
+                                    {fetching ? '...' : (editing ? 'Sauvegarder' : 'Créer')}
                                 </button>
                                 <button type="button" onClick={() => setShowForm(false)} className="px-6 py-4 text-gray-500 font-bold">Annuler</button>
                             </div>
@@ -544,9 +549,10 @@ function Categories() {
 // ─── Orders ───────────────────────────────────────────────────
 function Orders() {
     const [orders, setOrders] = useState([]);
+    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        axios.get(`${API}/orders`).then(r => setOrders(r.data.orders)).catch(console.error);
+        axios.get(`${API}/orders`).then(r => setOrders(r.data.orders)).catch(console.error).finally(() => setLoading(false));
     }, []);
 
     const updateStatus = async (id, status) => {
@@ -576,7 +582,7 @@ function Orders() {
         cancelled: 'bg-red-100 text-red-700',
     };
 
-    if (orders.length === 0) return (
+    if (loading) return (
         <div className="p-8">
             <h2 className="text-2xl font-bold text-gray-800 mb-8">Commandes</h2>
             <div className="space-y-4">
@@ -665,9 +671,11 @@ function Orders() {
 // ─── Users ────────────────────────────────────────────────────
 function Users() {
     const [users, setUsers] = useState([]);
+    const [loading, setLoading] = useState(true);
 
     const load = () => {
-        axios.get(`${API}/users`).then(r => setUsers(r.data.users));
+        setLoading(true);
+        axios.get(`${API}/users`).then(r => setUsers(r.data.users)).finally(() => setLoading(false));
     };
 
     useEffect(() => { load(); }, []);
@@ -684,7 +692,7 @@ function Users() {
         }
     };
 
-    if (users.length === 0) return (
+    if (loading) return (
         <div className="p-8">
             <h2 className="text-2xl font-bold text-gray-800 mb-8">Gestion des Utilisateurs</h2>
             <AdminTableSkeleton cols={5} rows={6} />
