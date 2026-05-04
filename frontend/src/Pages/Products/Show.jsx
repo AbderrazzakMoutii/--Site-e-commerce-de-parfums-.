@@ -15,8 +15,12 @@ export default function Show() {
     useEffect(() => {
         axios.get(`https://projetparfums-production.up.railway.app/api/products/${slug}`)
             .then(response => {
-                setProduct(response.data.product);
+                const p = response.data.product;
+                setProduct(p);
                 setRelatedProducts(response.data.relatedProducts || []);
+                // Ensure quantity is valid for the new product stock
+                if (p.stock === 0) setQuantity(0);
+                else if (quantity > p.stock) setQuantity(p.stock);
             })
             .catch(error => console.error(error));
     }, [slug]);

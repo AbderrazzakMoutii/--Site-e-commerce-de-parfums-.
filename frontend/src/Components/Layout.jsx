@@ -37,7 +37,7 @@ export default function Layout({ children }) {
     }, []);
 
     const removeFromCart = (id) => {
-        const newCart = cart.filter(item => item.id !== id);
+        const newCart = cart.filter(item => String(item.id) !== String(id));
         setCart(newCart);
         localStorage.setItem('cart', JSON.stringify(newCart));
         window.dispatchEvent(new Event('cart-updated'));
@@ -45,7 +45,7 @@ export default function Layout({ children }) {
 
     const updateQuantity = (id, newQty) => {
         const newCart = cart.map(item => {
-            if (item.id === id) {
+            if (String(item.id) === String(id)) {
                 const maxStock = item.stock !== undefined ? item.stock : 999;
                 return { ...item, quantity: Math.max(1, Math.min(maxStock, newQty)) };
             }
