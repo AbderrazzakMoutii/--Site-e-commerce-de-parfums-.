@@ -2,6 +2,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import Layout from '../../Components/Layout';
 import { ShoppingBag } from 'lucide-react';
 import { useState, useEffect } from 'react';
+import { ProductSkeleton } from '../../Components/Skeleton';
 import axios from 'axios';
 
 export default function Index() {
@@ -9,18 +10,21 @@ export default function Index() {
     const currentCategory = searchParams.get('category');
     const [products, setProducts] = useState([]);
     const [categories, setCategories] = useState([]);
+    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         const url = currentCategory
             ? ` https://projetparfums-production.up.railway.app/api/shop?category=${currentCategory}`
             : ' https://projetparfums-production.up.railway.app/api/shop';
 
+        setLoading(true);
         axios.get(url)
             .then(response => {
                 setProducts(response.data.products);
                 setCategories(response.data.categories);
             })
-            .catch(error => console.error(error));
+            .catch(error => console.error(error))
+            .finally(() => setLoading(false));
     }, [currentCategory]);
 
     return (
@@ -70,7 +74,11 @@ export default function Index() {
                     </div>
                 </div>
 
-                {products.length === 0 ? (
+                {loading ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                        {[1, 2, 3, 4, 5, 6, 7, 8].map(i => <ProductSkeleton key={i} />)}
+                    </div>
+                ) : products.length === 0 ? (
                     <div className="text-center py-32 bg-gray-50 rounded-3xl">
                         <ShoppingBag className="w-12 h-12 text-gray-200 mx-auto mb-4" />
                         <p className="text-gray-400 font-serif italic">Cette collection arrive très bientôt...</p>

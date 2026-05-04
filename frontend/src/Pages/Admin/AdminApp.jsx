@@ -4,6 +4,7 @@ import axios from 'axios';
 import { useAuth } from '../../contexts/AuthContext';
 import Alert from '../../utils/Alert';
 import { LayoutDashboard, ShoppingBag, Layers, Package, Clock, DollarSign, Edit2, Trash2, ChevronDown, Users as UsersIcon, LogOut } from 'lucide-react';
+import { AdminStatsSkeleton, AdminTableSkeleton } from '../../Components/Skeleton';
 
 const API = ' https://projetparfums-production.up.railway.app/api/admin';
 
@@ -61,7 +62,13 @@ function Dashboard() {
         axios.get(`${API}/dashboard`).then(r => setStats(r.data)).catch(console.error);
     }, []);
 
-    if (!stats) return <div className="p-8 text-gray-400">Chargement...</div>;
+    if (!stats) return (
+        <div className="p-8">
+            <h2 className="text-2xl font-bold mb-8 text-gray-800">Tableau de bord</h2>
+            <AdminStatsSkeleton />
+            <AdminTableSkeleton cols={4} rows={5} />
+        </div>
+    );
 
     const cards = [
         { label: 'Produits', value: stats.total_products, color: 'text-blue-600', bgColor: 'bg-blue-50', icon: ShoppingBag },
@@ -198,8 +205,6 @@ function Products() {
         } finally {
             setLoading(false);
         }
-    };
-
     const handleDelete = async (id, name) => {
         const result = await Alert.confirm(`Voulez-vous vraiment supprimer "${name}" ? Cette action est irréversible.`);
         if (!result.isConfirmed) return;
@@ -215,6 +220,16 @@ function Products() {
             load();
         }
     };
+
+    if (products.length === 0 && !showForm) return (
+        <div className="p-8">
+            <div className="flex justify-between items-center mb-8">
+                <h2 className="text-2xl font-bold text-gray-800">Gestion des Produits</h2>
+                <div className="w-48 h-12 bg-gray-200 animate-pulse rounded-xl"></div>
+            </div>
+            <AdminTableSkeleton cols={6} rows={8} />
+        </div>
+    );
 
     return (
         <div className="p-8">
@@ -437,6 +452,26 @@ function Categories() {
         }
     };
 
+    if (categories.length === 0 && !showForm) return (
+        <div className="p-8">
+            <div className="flex justify-between items-center mb-8">
+                <h2 className="text-2xl font-bold text-gray-800">Gestion des Catégories</h2>
+                <div className="w-48 h-12 bg-gray-200 animate-pulse rounded-xl"></div>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {[1, 2, 3].map(i => (
+                    <div key={i} className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden h-64 animate-pulse">
+                        <div className="h-48 bg-gray-200"></div>
+                        <div className="p-4 flex gap-2">
+                            <div className="h-8 flex-1 bg-gray-200 rounded-lg"></div>
+                            <div className="h-8 flex-1 bg-gray-200 rounded-lg"></div>
+                        </div>
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
+
     return (
         <div className="p-8">
             <div className="flex justify-between items-center mb-8">
@@ -541,6 +576,33 @@ function Orders() {
         cancelled: 'bg-red-100 text-red-700',
     };
 
+    if (orders.length === 0) return (
+        <div className="p-8">
+            <h2 className="text-2xl font-bold text-gray-800 mb-8">Commandes</h2>
+            <div className="space-y-4">
+                {[1, 2, 3].map(i => (
+                    <div key={i} className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 animate-pulse">
+                        <div className="flex justify-between mb-4">
+                            <div className="space-y-2">
+                                <div className="h-3 w-32 bg-gray-200 rounded"></div>
+                                <div className="h-5 w-48 bg-gray-200 rounded"></div>
+                                <div className="h-4 w-64 bg-gray-200 rounded"></div>
+                            </div>
+                            <div className="space-y-2 text-right">
+                                <div className="h-8 w-24 bg-gray-200 rounded ml-auto"></div>
+                                <div className="h-8 w-32 bg-gray-200 rounded ml-auto"></div>
+                            </div>
+                        </div>
+                        <div className="border-t border-gray-50 pt-4">
+                            <div className="h-3 w-20 bg-gray-200 rounded mb-2"></div>
+                            <div className="h-4 w-full bg-gray-200 rounded"></div>
+                        </div>
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
+
     return (
         <div className="p-8">
             <h2 className="text-2xl font-bold text-gray-800 mb-8">Commandes ({orders.length})</h2>
@@ -621,6 +683,13 @@ function Users() {
             Alert.error(err.response?.data?.message || 'Erreur lors de la suppression.');
         }
     };
+
+    if (users.length === 0) return (
+        <div className="p-8">
+            <h2 className="text-2xl font-bold text-gray-800 mb-8">Gestion des Utilisateurs</h2>
+            <AdminTableSkeleton cols={5} rows={6} />
+        </div>
+    );
 
     return (
         <div className="p-8">

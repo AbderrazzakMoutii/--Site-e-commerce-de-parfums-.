@@ -21,7 +21,32 @@ export default function Show() {
             .catch(error => console.error(error));
     }, [slug]);
 
-    if (!product) return <Layout><div className="py-24 text-center text-gray-400">Chargement...</div></Layout>;
+    if (!product) return (
+        <Layout>
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+                <div className="animate-pulse">
+                    <div className="h-4 w-32 bg-gray-200 rounded mb-8"></div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-16">
+                        <div className="bg-gray-200 aspect-square rounded-2xl"></div>
+                        <div className="flex flex-col justify-center space-y-6">
+                            <div className="h-4 w-24 bg-gray-200 rounded"></div>
+                            <div className="h-10 w-64 bg-gray-200 rounded"></div>
+                            <div className="h-8 w-32 bg-gray-200 rounded"></div>
+                            <div className="space-y-2">
+                                <div className="h-4 w-full bg-gray-200 rounded"></div>
+                                <div className="h-4 w-full bg-gray-200 rounded"></div>
+                                <div className="h-4 w-2/3 bg-gray-200 rounded"></div>
+                            </div>
+                            <div className="flex space-x-4">
+                                <div className="h-14 w-32 bg-gray-200 rounded"></div>
+                                <div className="h-14 flex-grow bg-gray-200 rounded"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </Layout>
+    );
 
     const addToCart = () => {
         setIsAdding(true);

@@ -3,6 +3,7 @@ import axios from 'axios';
 import { Link } from 'react-router-dom';
 import Layout from '../../Components/Layout';
 import { Package, Truck, CheckCircle, Clock, XCircle, ChevronRight } from 'lucide-react';
+import { OrderSkeleton } from '../../Components/Skeleton';
 
 const STATUS_MAP = {
     pending: { label: 'En attente', color: 'bg-yellow-100 text-yellow-700', icon: Clock },
@@ -38,8 +39,8 @@ export default function Orders() {
                 </div>
 
                 {loading ? (
-                    <div className="flex justify-center py-20">
-                        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-black"></div>
+                    <div className="space-y-8">
+                        {[1, 2, 3].map(i => <OrderSkeleton key={i} />)}
                     </div>
                 ) : !orders || orders.length === 0 ? (
                     <div className="text-center py-20 bg-gray-50 rounded-3xl border border-dashed border-gray-200">

@@ -2,11 +2,13 @@ import { Link } from 'react-router-dom';
 import Layout from '../Components/Layout';
 import { ArrowRight, Star, Truck, ShieldCheck, Clock, Mail, Phone } from 'lucide-react';
 import { useState, useEffect } from 'react';
+import { ProductSkeleton, CategorySkeleton } from '../Components/Skeleton';
 import axios from 'axios';
 
 export default function Home() {
     const [allProducts, setAllProducts] = useState([]);
     const [categories, setCategories] = useState([]);
+    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         axios.get('https://projetparfums-production.up.railway.app/api/home')
@@ -14,7 +16,8 @@ export default function Home() {
                 setAllProducts(response.data.allProducts);
                 setCategories(response.data.categories);
             })
-            .catch(error => console.error(error));
+            .catch(error => console.error(error))
+            .finally(() => setLoading(false));
     }, []);
 
     return (
@@ -95,23 +98,27 @@ export default function Home() {
                         <h2 className="text-4xl font-serif font-bold text-black uppercase tracking-tighter">Nos Collections</h2>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-                        {categories.map((cat) => {
-                            let defaultImg = '/images/hero.png';
-                            if (cat.name.toLowerCase().includes('homme')) defaultImg = '/images/men.png';
-                            if (cat.name.toLowerCase().includes('femme')) defaultImg = '/images/women.png';
+                        {loading ? (
+                            [1, 2, 3].map(i => <CategorySkeleton key={i} />)
+                        ) : (
+                            categories.map((cat) => {
+                                let defaultImg = '/images/hero.png';
+                                if (cat.name.toLowerCase().includes('homme')) defaultImg = '/images/men.png';
+                                if (cat.name.toLowerCase().includes('femme')) defaultImg = '/images/women.png';
 
-                            return (
-                                <Link key={cat.id} to={`/shop?category=${cat.slug}`} className="relative h-[400px] group overflow-hidden bg-black rounded-2xl">
-                                    <img loading="lazy" src={cat.image || defaultImg} alt={cat.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000 opacity-70 group-hover:opacity-50" />
-                                    <div className="absolute inset-0 flex flex-col items-center justify-center text-white text-center p-8">
-                                        <h3 className="text-2xl font-serif font-bold mb-4 uppercase tracking-widest">{cat.name}</h3>
-                                        <span className="px-6 py-2 border border-white text-[10px] font-bold uppercase tracking-widest group-hover:bg-white group-hover:text-black transition-all">
-                                            Découvrir
-                                        </span>
-                                    </div>
-                                </Link>
-                            );
-                        })}
+                                return (
+                                    <Link key={cat.id} to={`/shop?category=${cat.slug}`} className="relative h-[400px] group overflow-hidden bg-black rounded-2xl">
+                                        <img loading="lazy" src={cat.image || defaultImg} alt={cat.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000 opacity-70 group-hover:opacity-50" />
+                                        <div className="absolute inset-0 flex flex-col items-center justify-center text-white text-center p-8">
+                                            <h3 className="text-2xl font-serif font-bold mb-4 uppercase tracking-widest">{cat.name}</h3>
+                                            <span className="px-6 py-2 border border-white text-[10px] font-bold uppercase tracking-widest group-hover:bg-white group-hover:text-black transition-all">
+                                                Découvrir
+                                            </span>
+                                        </div>
+                                    </Link>
+                                );
+                            })
+                        )}
                     </div>
                 </div>
             </section>
@@ -130,36 +137,40 @@ export default function Home() {
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-                        {allProducts.map((product) => (
-                            <div key={product.id} className="group bg-white p-4 rounded-2xl shadow-sm hover:shadow-xl transition-all duration-500">
-                                <Link to={`/products/${product.slug}`} className="block relative overflow-hidden bg-gray-50 aspect-[4/5] rounded-xl mb-6">
-                                    <img
-                                        src={product.image}
-                                        alt={product.name}
-                                        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
-                                    />
-                                    {product.discount_price && (
-                                        <div className="absolute top-4 left-4 bg-red-600 text-white text-[10px] font-bold px-3 py-1 uppercase tracking-widest rounded-full">
-                                            Promo
-                                        </div>
-                                    )}
-                                </Link>
-                                <div className="text-center px-2 pb-2">
-                                    <p className="text-[10px] text-gray-400 uppercase tracking-[0.3em] mb-2">{product.category?.name}</p>
-                                    <h3 className="text-sm font-bold uppercase tracking-widest mb-3 group-hover:text-gold-600 transition-colors line-clamp-1">{product.name}</h3>
-                                    <div className="flex justify-center items-center space-x-3 font-bold">
-                                        {product.discount_price ? (
-                                            <>
-                                                <span className="text-red-600">{product.discount_price} DH</span>
-                                                <span className="text-gray-400 line-through text-xs font-light">{product.price} DH</span>
-                                            </>
-                                        ) : (
-                                            <span className="text-black">{product.price} DH</span>
+                        {loading ? (
+                            [1, 2, 3, 4, 5, 6, 7, 8].map(i => <ProductSkeleton key={i} />)
+                        ) : (
+                            allProducts.map((product) => (
+                                <div key={product.id} className="group bg-white p-4 rounded-2xl shadow-sm hover:shadow-xl transition-all duration-500">
+                                    <Link to={`/products/${product.slug}`} className="block relative overflow-hidden bg-gray-50 aspect-[4/5] rounded-xl mb-6">
+                                        <img
+                                            src={product.image}
+                                            alt={product.name}
+                                            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                                        />
+                                        {product.discount_price && (
+                                            <div className="absolute top-4 left-4 bg-red-600 text-white text-[10px] font-bold px-3 py-1 uppercase tracking-widest rounded-full">
+                                                Promo
+                                            </div>
                                         )}
+                                    </Link>
+                                    <div className="text-center px-2 pb-2">
+                                        <p className="text-[10px] text-gray-400 uppercase tracking-[0.3em] mb-2">{product.category?.name}</p>
+                                        <h3 className="text-sm font-bold uppercase tracking-widest mb-3 group-hover:text-gold-600 transition-colors line-clamp-1">{product.name}</h3>
+                                        <div className="flex justify-center items-center space-x-3 font-bold">
+                                            {product.discount_price ? (
+                                                <>
+                                                    <span className="text-red-600">{product.discount_price} DH</span>
+                                                    <span className="text-gray-400 line-through text-xs font-light">{product.price} DH</span>
+                                                </>
+                                            ) : (
+                                                <span className="text-black">{product.price} DH</span>
+                                            )}
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
-                        ))}
+                            ))
+                        )}
                     </div>
                 </div>
             </section>

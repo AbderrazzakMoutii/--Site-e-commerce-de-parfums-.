@@ -11,11 +11,13 @@ export default function Layout({ children }) {
     const [isCartOpen, setIsCartOpen] = useState(false);
     const [cart, setCart] = useState([]);
     const [categories, setCategories] = useState([]);
+    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         axios.get(' https://projetparfums-production.up.railway.app/api/categories')
             .then(res => setCategories(res.data.categories))
-            .catch(console.error);
+            .catch(console.error)
+            .finally(() => setLoading(false));
     }, []);
 
     // Load cart from localStorage
@@ -76,11 +78,15 @@ export default function Layout({ children }) {
                                             <Link to="/shop" className="px-5 py-4 text-[10px] font-bold uppercase tracking-[0.1em] hover:bg-gold-50 hover:text-gold-600 rounded-xl transition-colors border-b border-gray-50 mb-1">
                                                 Toute la boutique
                                             </Link>
-                                            {categories.map(cat => (
-                                                <Link key={cat.id} to={`/shop?category=${cat.slug}`} className="px-5 py-3 text-[10px] font-bold uppercase tracking-[0.1em] hover:bg-gold-50 hover:text-gold-600 rounded-xl transition-colors">
-                                                    {cat.name}
-                                                </Link>
-                                            ))}
+                                            {loading ? (
+                                                [1, 2, 3].map(i => <div key={i} className="px-5 py-3 h-10 bg-gray-100 animate-pulse rounded-xl mb-1"></div>)
+                                            ) : (
+                                                categories.map(cat => (
+                                                    <Link key={cat.id} to={`/shop?category=${cat.slug}`} className="px-5 py-3 text-[10px] font-bold uppercase tracking-[0.1em] hover:bg-gold-50 hover:text-gold-600 rounded-xl transition-colors">
+                                                        {cat.name}
+                                                    </Link>
+                                                ))
+                                            )}
                                         </div>
                                     </div>
                                 </div>
@@ -156,7 +162,9 @@ export default function Layout({ children }) {
                                     <Package className="w-5 h-5 text-gold-600" /> Mes Commandes
                                 </Link>
                             )}
-                            {categories.map(cat => (
+                            {loading ? (
+                                [1, 2, 3].map(i => <div key={i} className="h-10 bg-gray-100 animate-pulse rounded mb-2"></div>)
+                                ) : categories.map(cat => (
                                 <Link key={cat.id} to={`/shop?category=${cat.slug}`} onClick={() => setIsMenuOpen(false)} className="text-lg font-medium border-b border-gray-100 pb-2">{cat.name}</Link>
                             ))}
                         </nav>
