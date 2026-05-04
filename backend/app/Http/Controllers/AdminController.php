@@ -28,7 +28,7 @@ class AdminController extends Controller
     public function users()
     {
         return response()->json([
-            'users' => User::latest()->get(),
+            'users' => User::withCount('orders')->latest()->get(),
         ]);
     }
 

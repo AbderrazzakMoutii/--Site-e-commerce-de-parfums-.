@@ -1074,7 +1074,6 @@ function Orders() {
                                 </div>
                             </div>
                         </div>
-
                         <div className="p-6 bg-gray-50 border-t border-gray-100 flex gap-3">
                             <button onClick={() => setStatusModalOrder(null)} className="flex-1 py-3.5 bg-white border border-gray-200 text-gray-600 text-xs font-bold rounded-xl hover:bg-gray-50 transition-all">Annuler</button>
                             <button 
@@ -1096,70 +1095,185 @@ function Orders() {
 function Users() {
     const [users, setUsers] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [search, setSearch] = useState('');
+    const [filterRole, setFilterRole] = useState('all');
+    const [filterStatus, setFilterStatus] = useState('all');
 
-    const load = () => {
-        setLoading(true);
-        axios.get(`${API}/users`).then(r => setUsers(r.data.users)).finally(() => setLoading(false));
-    };
-
-    useEffect(() => { load(); }, []);
+    useEffect(() => {
+        axios.get(`${API}/users`).then(r => setUsers(r.data.users)).catch(console.error).finally(() => setLoading(false));
+    }, []);
 
     const handleDelete = async (id, name) => {
-        const result = await Alert.confirm(`Supprimer l'utilisateur "${name}" ?`);
-        if (!result.isConfirmed) return;
+        const res = await Alert.confirm(`Supprimer l'utilisateur ${name} ?`);
+        if (!res.isConfirmed) return;
         try {
             await axios.delete(`${API}/users/${id}`);
+            setUsers(users.filter(u => u.id !== id));
             Alert.success('Utilisateur supprimé.');
-            setUsers(prev => prev.filter(u => u.id !== id));
         } catch (err) {
-            Alert.error(err.response?.data?.message || 'Erreur lors de la suppression.');
+            Alert.error('Erreur lors de la suppression.');
         }
     };
 
+    const stats = {
+        total: users.length,
+        admins: users.filter(u => u.is_admin).length,
+        active: users.length, // Mock for now
+        banned: 0 // Mock for now
+    };
+
+    const filteredUsers = users.filter(u => {
+        const matchesSearch = u.name.toLowerCase().includes(search.toLowerCase()) || u.email.toLowerCase().includes(search.toLowerCase());
+        const matchesRole = filterRole === 'all' || (filterRole === 'admin' ? u.is_admin : !u.is_admin);
+        // Status filter is mock for now
+        return matchesSearch && matchesRole;
+    });
+
     if (loading) return (
         <div className="p-8">
-            <h2 className="text-2xl font-bold text-gray-800 mb-8">Gestion des Utilisateurs</h2>
-            <AdminTableSkeleton cols={5} rows={6} />
+            <h2 className="text-2xl font-bold text-gray-800 mb-8">Gestion des utilisateurs</h2>
+            <AdminStatsSkeleton />
+            <AdminTableSkeleton cols={6} rows={8} />
         </div>
     );
 
     return (
-        <div className="p-8">
-            <h2 className="text-2xl font-bold text-gray-800 mb-8">Gestion des Utilisateurs</h2>
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <div className="p-4 sm:p-8 space-y-8">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <h2 className="text-2xl font-bold text-gray-800">Gestion des utilisateurs</h2>
+                <button className="flex items-center gap-2 px-4 py-2.5 bg-black text-white text-xs font-bold uppercase tracking-widest rounded-xl hover:bg-gold-600 transition-all shadow-lg shadow-black/10">
+                    + Nouvel utilisateur <ArrowUpRight className="w-4 h-4" />
+                </button>
+            </div>
+
+            {/* Stats Cards */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+                {[
+                    { label: 'Total utilisateurs', value: stats.total, color: 'text-blue-600', bg: 'bg-blue-50' },
+                    { label: 'Admins', value: stats.admins, color: 'text-purple-600', bg: 'bg-purple-50' },
+                    { label: 'Actifs', value: stats.active, color: 'text-green-600', bg: 'bg-green-50' },
+                    { label: 'Bannis', value: stats.banned, color: 'text-red-600', bg: 'bg-red-50' },
+                ].map(s => (
+                    <div key={s.label} className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
+                        <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-4">{s.label}</p>
+                        <p className={`text-2xl sm:text-3xl font-bold ${s.color}`}>{s.value}</p>
+                    </div>
+                ))}
+            </div>
+
+            {/* Filters */}
+            <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm space-y-4">
+                <div className="relative">
+                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                    <input 
+                        type="text" 
+                        placeholder="Chercher par nom ou email..." 
+                        value={search}
+                        onChange={e => setSearch(e.target.value)}
+                        className="w-full pl-12 pr-4 py-3 bg-gray-50 border border-gray-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-gold-500/20 transition-all"
+                    />
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <select 
+                        value={filterRole}
+                        onChange={e => setFilterRole(e.target.value)}
+                        className="w-full px-4 py-3 bg-gray-50 border border-gray-100 rounded-xl text-sm font-bold uppercase tracking-widest text-gray-600 focus:outline-none"
+                    >
+                        <option value="all">Tous les rôles</option>
+                        <option value="admin">Administrateurs</option>
+                        <option value="client">Clients</option>
+                    </select>
+                    <select 
+                        value={filterStatus}
+                        onChange={e => setFilterStatus(e.target.value)}
+                        className="w-full px-4 py-3 bg-gray-50 border border-gray-100 rounded-xl text-sm font-bold uppercase tracking-widest text-gray-600 focus:outline-none"
+                    >
+                        <option value="all">Tous les statuts</option>
+                        <option value="active">Actif</option>
+                        <option value="inactive">Inactif</option>
+                        <option value="banned">Banni</option>
+                    </select>
+                </div>
+            </div>
+
+            {/* List Table */}
+            <div className="bg-white rounded-3xl border border-gray-100 shadow-xl overflow-hidden">
                 <div className="overflow-x-auto">
-                    <table className="w-full text-sm text-left min-w-[800px]">
-                        <thead className="bg-gray-50 border-b border-gray-100">
-                            <tr className="text-gray-400 text-xs uppercase tracking-widest">
-                                <th className="px-6 py-4">Nom</th>
-                                <th className="px-6 py-4">Email</th>
-                                <th className="px-6 py-4">Rôle</th>
-                                <th className="px-6 py-4">Date d'inscription</th>
-                                <th className="px-6 py-4">Actions</th>
+                    <table className="w-full text-sm text-left min-w-[900px]">
+                        <thead className="bg-gray-50/50 border-b border-gray-100 text-gray-400 text-[10px] font-bold uppercase tracking-[0.2em]">
+                            <tr>
+                                <th className="px-8 py-6">Utilisateur</th>
+                                <th className="px-6 py-6">Rôle</th>
+                                <th className="px-6 py-6">Statut</th>
+                                <th className="px-6 py-6">Inscription</th>
+                                <th className="px-6 py-6 text-center">Commandes</th>
+                                <th className="px-8 py-6 text-right">Actions</th>
                             </tr>
                         </thead>
-                        <tbody>
-                            {users.map(u => (
-                                <tr key={u.id} className="border-b border-gray-50 hover:bg-gray-50 transition-colors">
-                                    <td className="px-6 py-4 font-bold text-gray-800">{u.name}</td>
-                                    <td className="px-6 py-4 text-gray-500">{u.email}</td>
-                                    <td className="px-6 py-4">
-                                        <span className={`px-2 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${u.is_admin ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700'}`}>
+                        <tbody className="divide-y divide-gray-50">
+                            {filteredUsers.map(u => (
+                                <tr key={u.id} className="hover:bg-gray-50/50 transition-colors group">
+                                    <td className="px-8 py-6">
+                                        <div className="flex items-center gap-4">
+                                            <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-xs shadow-inner ${u.is_admin ? 'bg-purple-100 text-purple-600' : 'bg-blue-100 text-blue-600'}`}>
+                                                {u.name.split(' ').map(n => n[0]).join('')}
+                                            </div>
+                                            <div>
+                                                <p className="font-bold text-gray-900 group-hover:text-gold-600 transition-colors">{u.name}</p>
+                                                <p className="text-xs text-gray-500">{u.email}</p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td className="px-6 py-6">
+                                        <span className={`px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-[0.1em] ${u.is_admin ? 'bg-purple-50 text-purple-600 border border-purple-100' : 'bg-blue-50 text-blue-600 border border-blue-100'}`}>
                                             {u.is_admin ? 'Admin' : 'Client'}
                                         </span>
                                     </td>
-                                    <td className="px-6 py-4 text-gray-400">{new Date(u.created_at).toLocaleDateString('fr-FR')}</td>
-                                    <td className="px-6 py-4">
-                                        {!u.is_admin && (
-                                            <button onClick={() => handleDelete(u.id, u.name)} className="flex items-center gap-1.5 px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold rounded-lg transition-all">
-                                                <Trash2 className="w-3 h-3" /> Supprimer
+                                    <td className="px-6 py-6">
+                                        <span className="px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-[0.1em] bg-green-50 text-green-600 border border-green-100">
+                                            Actif
+                                        </span>
+                                    </td>
+                                    <td className="px-6 py-6 text-gray-500 font-medium">
+                                        {new Date(u.created_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })}
+                                    </td>
+                                    <td className="px-6 py-6 text-center">
+                                        <span className="font-black text-gray-900">{u.orders_count || 0}</span>
+                                    </td>
+                                    <td className="px-8 py-6">
+                                        <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                            <button className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-100 text-gray-600 rounded-xl hover:border-black hover:text-black transition-all font-bold text-[10px] uppercase tracking-widest">
+                                                Profil <ArrowUpRight className="w-3.5 h-3.5" />
                                             </button>
-                                        )}
+                                            <button className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-100 text-gray-600 rounded-xl hover:border-black hover:text-black transition-all font-bold text-[10px] uppercase tracking-widest">
+                                                Rôle <ArrowUpRight className="w-3.5 h-3.5" />
+                                            </button>
+                                            {!u.is_admin && (
+                                                <button 
+                                                    onClick={() => handleDelete(u.id, u.name)}
+                                                    className="p-2 text-gray-400 hover:text-red-500 transition-colors"
+                                                >
+                                                    <Trash2 className="w-4 h-4" />
+                                                </button>
+                                            )}
+                                        </div>
                                     </td>
                                 </tr>
                             ))}
                         </tbody>
                     </table>
+                </div>
+                
+                {/* Pagination Placeholder */}
+                <div className="p-6 bg-gray-50/50 border-t border-gray-100 flex justify-between items-center">
+                    <p className="text-xs text-gray-400 font-bold uppercase tracking-widest">{filteredUsers.length} utilisateurs</p>
+                    <div className="flex gap-2">
+                        {[1, 2].map(p => (
+                            <button key={p} className={`w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold transition-all ${p === 1 ? 'bg-black text-white' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50'}`}>
+                                {p}
+                            </button>
+                        ))}
+                    </div>
                 </div>
             </div>
         </div>
