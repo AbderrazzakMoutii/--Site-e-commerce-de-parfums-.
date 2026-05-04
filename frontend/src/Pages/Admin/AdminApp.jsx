@@ -604,6 +604,7 @@ function Orders() {
     const [selectedOrder, setSelectedOrder] = useState(null);
     const [statusModalOrder, setStatusModalOrder] = useState(null);
     const [statusNote, setStatusNote] = useState('');
+    const [tempStatus, setTempStatus] = useState('');
 
     useEffect(() => {
         axios.get(`${API}/orders`).then(r => setOrders(r.data.orders)).catch(console.error).finally(() => setLoading(false));
@@ -900,7 +901,7 @@ function Orders() {
                                                 Détails <ArrowUpRight className="w-3.5 h-3.5" />
                                             </button>
                                             <button 
-                                                onClick={() => setStatusModalOrder(o)}
+                                                onClick={() => { setStatusModalOrder(o); setTempStatus(o.status); }}
                                                 className="flex items-center gap-2 px-3 py-2 bg-gray-50 hover:bg-gold-600 hover:text-white text-gray-600 rounded-xl transition-all font-bold text-xs"
                                             >
                                                 Statut <ArrowUpRight className="w-3.5 h-3.5" />
@@ -1019,7 +1020,7 @@ function Orders() {
                         </div>
 
                         <div className="p-6 border-t border-gray-100 bg-gray-50/50 flex flex-wrap gap-3">
-                            <button onClick={() => setStatusModalOrder(selectedOrder)} className="flex-1 flex items-center justify-center gap-2 py-3.5 bg-black text-white text-[10px] font-bold uppercase tracking-[0.2em] rounded-xl hover:bg-gold-600 transition-all">
+                            <button onClick={() => { setStatusModalOrder(selectedOrder); setTempStatus(selectedOrder.status); }} className="flex-1 flex items-center justify-center gap-2 py-3.5 bg-black text-white text-[10px] font-bold uppercase tracking-[0.2em] rounded-xl hover:bg-gold-600 transition-all">
                                 Changer statut <ArrowUpRight className="w-4 h-4" />
                             </button>
                             <button 
@@ -1064,12 +1065,11 @@ function Orders() {
                                     {Object.keys(statusLabels).map(s => (
                                         <button 
                                             key={s}
-                                            onClick={() => updateStatus(statusModalOrder.id, s)}
-                                            disabled={statusModalOrder.status === s}
-                                            className={`p-4 rounded-2xl border-2 flex items-center gap-3 transition-all ${statusModalOrder.status === s ? 'bg-gray-50 border-gray-200 opacity-50 cursor-not-allowed' : 'bg-white border-gray-100 hover:border-gold-500 hover:bg-gold-50/20 active:scale-[0.98]'}`}
+                                            onClick={() => setTempStatus(s)}
+                                            className={`p-4 rounded-2xl border-2 flex items-center gap-3 transition-all ${tempStatus === s ? 'bg-gold-50 border-gold-500' : 'bg-white border-gray-100 hover:border-gold-500/50 hover:bg-gold-50/10'}`}
                                         >
-                                            <div className={`w-2.5 h-2.5 rounded-full ${statusLabels[s].color.split(' ')[1].replace('text-', 'bg-')}`}></div>
-                                            <span className="text-[10px] font-bold uppercase tracking-widest text-gray-700">{statusLabels[s].text}</span>
+                                            <div className={`w-2.5 h-2.5 rounded-full ${statusLabels[s].color.split(' ')[1].replace('text-', 'bg-')} ${tempStatus === s ? 'ring-4 ring-gold-500/20' : ''}`}></div>
+                                            <span className={`text-[10px] font-bold uppercase tracking-widest ${tempStatus === s ? 'text-gold-700' : 'text-gray-700'}`}>{statusLabels[s].text}</span>
                                         </button>
                                     ))}
                                 </div>
@@ -1088,7 +1088,13 @@ function Orders() {
 
                         <div className="p-6 bg-gray-50 border-t border-gray-100 flex gap-3">
                             <button onClick={() => setStatusModalOrder(null)} className="flex-1 py-3.5 bg-white border border-gray-200 text-gray-600 text-xs font-bold rounded-xl hover:bg-gray-50 transition-all">Annuler</button>
-                            <button onClick={() => setStatusModalOrder(null)} className="flex-1 py-3.5 bg-black text-white text-xs font-bold rounded-xl hover:bg-gold-600 transition-all shadow-lg shadow-black/10">Confirmer</button>
+                            <button 
+                                onClick={() => updateStatus(statusModalOrder.id, tempStatus)}
+                                disabled={tempStatus === statusModalOrder.status}
+                                className={`flex-1 py-3.5 text-xs font-bold rounded-xl transition-all shadow-lg ${tempStatus === statusModalOrder.status ? 'bg-gray-300 text-gray-500 cursor-not-allowed' : 'bg-black text-white hover:bg-gold-600 shadow-black/10'}`}
+                            >
+                                Confirmer
+                            </button>
                         </div>
                     </div>
                 </div>
