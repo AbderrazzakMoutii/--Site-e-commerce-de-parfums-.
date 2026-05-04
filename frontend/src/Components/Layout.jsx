@@ -186,7 +186,7 @@ export default function Layout({ children }) {
                                     {cart.map((item) => (
                                         <div key={item.id} className="flex space-x-4 border-b border-gray-50 pb-6">
                                             <div className="w-20 h-20 bg-gray-50 flex-shrink-0">
-                                                <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
+                                                <img loading="lazy" src={item.image} alt={item.name} className="w-full h-full object-cover" />
                                             </div>
                                             <div className="flex-grow">
                                                 <h3 className="text-sm font-bold uppercase">{item.name}</h3>

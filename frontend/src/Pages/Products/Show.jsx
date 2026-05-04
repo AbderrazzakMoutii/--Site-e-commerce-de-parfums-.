@@ -138,7 +138,7 @@ export default function Show() {
                             {relatedProducts.map((p) => (
                                 <Link key={p.id} to={`/products/${p.slug}`} className="group block bg-white p-4 shadow-sm hover:shadow-md transition-shadow">
                                     <div className="aspect-square mb-4 overflow-hidden">
-                                        <img src={p.image} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                                        <img loading="lazy" src={p.image} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                                     </div>
                                     <div className="text-center">
                                         <h3 className="text-xs font-bold uppercase tracking-widest mb-1">{p.name}</h3>

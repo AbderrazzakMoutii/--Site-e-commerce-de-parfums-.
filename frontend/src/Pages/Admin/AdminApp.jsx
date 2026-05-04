@@ -244,7 +244,7 @@ function Products() {
                                     <div className="relative group w-full aspect-[4/5] bg-gray-50 border-2 border-dashed border-gray-200 rounded-2xl overflow-hidden hover:border-yellow-400 hover:bg-yellow-50/10 transition-colors cursor-pointer flex flex-col items-center justify-center">
                                         <input type="file" accept="image/*" onChange={handleImageChange} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" />
                                         {imagePreview ? (
-                                            <img src={imagePreview} alt="Preview" className="w-full h-full object-cover" />
+                                            <img loading="lazy" src={imagePreview} alt="Preview" className="w-full h-full object-cover" />
                                         ) : (
                                             <div className="flex flex-col items-center p-4 text-center">
                                                 <div className="w-12 h-12 bg-white rounded-full shadow-sm flex items-center justify-center mb-3">
@@ -349,7 +349,7 @@ function Products() {
                         {products.map(p => (
                             <tr key={p.id} className="border-b border-gray-50 hover:bg-gray-50 transition-colors">
                                 <td className="px-6 py-4">
-                                    <img src={p.image} alt={p.name} className="w-14 h-14 object-cover rounded-lg bg-gray-100" onError={e => e.target.style.display = 'none'} />
+                                    <img loading="lazy" src={p.image} alt={p.name} className="w-14 h-14 object-cover rounded-lg bg-gray-100" onError={e => e.target.style.display = 'none'} />
                                 </td>
                                 <td className="px-6 py-4 font-bold text-gray-800">{p.name}</td>
                                 <td className="px-6 py-4 text-gray-500">{p.category?.name}</td>
@@ -457,7 +457,7 @@ function Categories() {
                                 <div className="relative aspect-video bg-gray-50 rounded-2xl border-2 border-dashed border-gray-200 overflow-hidden hover:border-black transition-colors cursor-pointer flex flex-col items-center justify-center">
                                     <input type="file" onChange={handleImageChange} className="absolute inset-0 opacity-0 cursor-pointer z-10" />
                                     {imagePreview ? (
-                                        <img src={imagePreview} className="w-full h-full object-cover" />
+                                        <img loading="lazy" src={imagePreview} className="w-full h-full object-cover" />
                                     ) : (
                                         <div className="text-center p-4">
                                             <span className="text-xs text-gray-400">Cliquez pour ajouter une image</span>
@@ -484,7 +484,7 @@ function Categories() {
                 {categories.map(c => (
                     <div key={c.id} className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden group">
                         <div className="h-48 bg-gray-100 relative">
-                            <img src={c.image || '/images/hero.png'} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                            <img loading="lazy" src={c.image || '/images/hero.png'} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                             <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
                             <div className="absolute bottom-4 left-4 text-white">
                                 <h3 className="font-bold text-xl">{c.name}</h3>

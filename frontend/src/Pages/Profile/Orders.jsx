@@ -83,7 +83,7 @@ export default function Orders() {
                                             {order.items && order.items.map((item) => (
                                                 <div key={item.id} className="flex items-center gap-6">
                                                     <div className="w-20 h-20 bg-gray-100 rounded-2xl overflow-hidden flex-shrink-0">
-                                                        <img src={item.product?.image || '/placeholder.png'} alt={item.product?.name || 'Produit'} className="w-full h-full object-cover" />
+                                                        <img loading="lazy" src={item.product?.image || '/placeholder.png'} alt={item.product?.name || 'Produit'} className="w-full h-full object-cover" />
                                                     </div>
                                                     <div className="flex-grow">
                                                         <h4 className="text-sm font-bold uppercase tracking-wider text-gray-900">{item.product?.name || 'Produit supprimé'}</h4>

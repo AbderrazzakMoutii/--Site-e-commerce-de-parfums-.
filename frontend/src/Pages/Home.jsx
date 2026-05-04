@@ -102,7 +102,7 @@ export default function Home() {
 
                             return (
                                 <Link key={cat.id} to={`/shop?category=${cat.slug}`} className="relative h-[400px] group overflow-hidden bg-black rounded-2xl">
-                                    <img src={cat.image || defaultImg} alt={cat.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000 opacity-70 group-hover:opacity-50" />
+                                    <img loading="lazy" src={cat.image || defaultImg} alt={cat.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000 opacity-70 group-hover:opacity-50" />
                                     <div className="absolute inset-0 flex flex-col items-center justify-center text-white text-center p-8">
                                         <h3 className="text-2xl font-serif font-bold mb-4 uppercase tracking-widest">{cat.name}</h3>
                                         <span className="px-6 py-2 border border-white text-[10px] font-bold uppercase tracking-widest group-hover:bg-white group-hover:text-black transition-all">
