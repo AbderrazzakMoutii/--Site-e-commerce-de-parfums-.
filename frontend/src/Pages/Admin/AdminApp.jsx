@@ -603,7 +603,6 @@ function Orders() {
     const [filterStatus, setFilterStatus] = useState('all');
     const [selectedOrder, setSelectedOrder] = useState(null);
     const [statusModalOrder, setStatusModalOrder] = useState(null);
-    const [statusNote, setStatusNote] = useState('');
     const [tempStatus, setTempStatus] = useState('');
 
     useEffect(() => {
@@ -612,7 +611,7 @@ function Orders() {
 
     const updateStatus = async (id, status) => {
         try {
-            await axios.put(`${API}/orders/${id}/status`, { status, note: statusNote });
+            await axios.put(`${API}/orders/${id}/status`, { status });
             setOrders(orders.map(o => o.id === id ? { ...o, status } : o));
             setStatusModalOrder(null);
             setStatusNote('');
@@ -1073,16 +1072,6 @@ function Orders() {
                                         </button>
                                     ))}
                                 </div>
-                            </div>
-
-                            <div className="space-y-3">
-                                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest ml-2">Note (optionnel)</p>
-                                <textarea 
-                                    placeholder="Raison du changement de statut..."
-                                    value={statusNote}
-                                    onChange={e => setStatusNote(e.target.value)}
-                                    className="w-full bg-gray-50 border border-gray-100 p-4 rounded-2xl text-sm focus:outline-none focus:ring-4 focus:ring-gold-500/10 transition-all h-24 resize-none"
-                                ></textarea>
                             </div>
                         </div>
 
