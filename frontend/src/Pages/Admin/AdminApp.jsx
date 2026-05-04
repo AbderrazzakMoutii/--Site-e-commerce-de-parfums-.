@@ -3,7 +3,7 @@ import { Routes, Route, Link, useNavigate, useLocation } from 'react-router-dom'
 import axios from 'axios';
 import { useAuth } from '../../contexts/AuthContext';
 import Alert from '../../utils/Alert';
-import { LayoutDashboard, ShoppingBag, Layers, Package, Clock, DollarSign, Edit2, Trash2, ChevronDown, Users as UsersIcon, LogOut } from 'lucide-react';
+import { LayoutDashboard, ShoppingBag, Layers, Package, Clock, DollarSign, Edit2, Trash2, ChevronDown, Users as UsersIcon, LogOut, X } from 'lucide-react';
 import { AdminStatsSkeleton, AdminTableSkeleton } from '../../Components/Skeleton';
 
 const API = 'https://projetparfums-production.up.railway.app/api/admin';
