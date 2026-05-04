@@ -9,7 +9,7 @@ import { AdminStatsSkeleton, AdminTableSkeleton } from '../../Components/Skeleto
 const API = 'https://projetparfums-production.up.railway.app/api/admin';
 
 // ─── Sidebar ─────────────────────────────────────────────────
-function Sidebar({ onLogout }) {
+function Sidebar({ onLogout, isOpen, setIsOpen }) {
     const location = useLocation();
     const links = [
         { to: '/admin', label: 'Tableau de bord', icon: LayoutDashboard },
@@ -18,39 +18,51 @@ function Sidebar({ onLogout }) {
         { to: '/admin/orders', label: 'Commandes', icon: Package },
         { to: '/admin/users', label: 'Utilisateurs', icon: UsersIcon },
     ];
-    return (
-        <aside className="w-64 min-h-screen bg-gray-900 text-white flex flex-col">
-            <div className="p-6 border-b border-gray-700">
-                <h1 className="text-xl font-bold tracking-widest uppercase text-center lg:text-left">
-                    MOUTII <span className="text-yellow-500">Admin</span>
-                </h1>
-            </div>
-            <nav className="flex-1 p-4 space-y-1">
-                {links.map(l => (
-                    <Link
-                        key={l.to}
-                        to={l.to}
-                        className={`flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all ${location.pathname === l.to
-                            ? 'bg-yellow-500 text-gray-900'
-                            : 'text-gray-300 hover:bg-gray-800 hover:text-white'
-                            }`}
-                    >
-                        <l.icon className={`w-4 h-4 ${location.pathname === l.to ? 'text-gray-900' : 'text-yellow-500'}`} />
-                        {l.label}
-                    </Link>
-                ))}
-            </nav>
 
-            <div className="p-4 border-t border-gray-800">
-                <button
-                    onClick={onLogout}
-                    className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-red-400 hover:bg-red-500/10 hover:text-red-300 transition-all"
-                >
-                    <LogOut className="w-4 h-4" />
-                    Déconnexion
-                </button>
-            </div>
-        </aside>
+    return (
+        <>
+            {/* Mobile Overlay */}
+            <div className={`fixed inset-0 bg-black/60 z-40 lg:hidden transition-opacity duration-300 ${isOpen ? 'opacity-100 visible' : 'opacity-0 invisible'}`} onClick={() => setIsOpen(false)}></div>
+            
+            {/* Sidebar */}
+            <aside className={`fixed inset-y-0 left-0 z-50 w-72 bg-gray-900 text-white flex flex-col transform transition-transform duration-300 lg:relative lg:translate-x-0 ${isOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+                <div className="p-6 border-b border-gray-800 flex items-center justify-between">
+                    <h1 className="text-xl font-bold tracking-widest uppercase">
+                        MOUTII <span className="text-yellow-500">Admin</span>
+                    </h1>
+                    <button onClick={() => setIsOpen(false)} className="lg:hidden p-2 hover:bg-gray-800 rounded-lg">
+                        <X className="w-6 h-6" />
+                    </button>
+                </div>
+                
+                <nav className="flex-1 p-4 space-y-2 overflow-y-auto">
+                    {links.map(l => (
+                        <Link
+                            key={l.to}
+                            to={l.to}
+                            onClick={() => setIsOpen(false)}
+                            className={`flex items-center gap-3 px-4 py-4 rounded-xl text-sm font-bold transition-all ${location.pathname === l.to
+                                ? 'bg-yellow-500 text-gray-900 shadow-lg shadow-yellow-500/20'
+                                : 'text-gray-400 hover:bg-gray-800 hover:text-white'
+                                }`}
+                        >
+                            <l.icon className={`w-5 h-5 ${location.pathname === l.to ? 'text-gray-900' : 'text-yellow-500'}`} />
+                            {l.label}
+                        </Link>
+                    ))}
+                </nav>
+
+                <div className="p-4 border-t border-gray-800">
+                    <button
+                        onClick={onLogout}
+                        className="w-full flex items-center gap-3 px-4 py-4 rounded-xl text-sm font-bold text-red-400 hover:bg-red-500/10 hover:text-red-300 transition-all"
+                    >
+                        <LogOut className="w-5 h-5" />
+                        Déconnexion
+                    </button>
+                </div>
+            </aside>
+        </>
     );
 }
 
@@ -79,9 +91,9 @@ function Dashboard() {
     ];
 
     return (
-        <div className="p-8">
+        <div className="p-4 sm:p-8">
             <h2 className="text-2xl font-bold mb-8 text-gray-800">Tableau de bord</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-10">
                 {cards.map(c => (
                     <div key={c.label} className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 hover:shadow-md transition-shadow">
                         <div className="flex items-center justify-between mb-4">
@@ -90,43 +102,45 @@ function Dashboard() {
                             </div>
                             <span className={`${c.bgColor} ${c.color} text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider`}>{c.label}</span>
                         </div>
-                        <p className="text-3xl font-bold text-gray-800">{c.value}</p>
+                        <p className="text-2xl sm:text-3xl font-bold text-gray-800">{c.value}</p>
                     </div>
                 ))}
             </div>
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-                <h3 className="font-bold text-gray-700 mb-4 uppercase tracking-widest text-sm">Dernières commandes</h3>
-                <table className="w-full text-sm">
-                    <thead>
-                        <tr className="text-left text-gray-400 border-b border-gray-100">
-                            <th className="pb-3">#ID</th>
-                            <th className="pb-3">Client</th>
-                            <th className="pb-3">Montant</th>
-                            <th className="pb-3">Statut</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {stats.recent_orders?.map(o => (
-                            <tr key={o.id} className="border-b border-gray-50 hover:bg-gray-50">
-                                <td className="py-3 text-gray-400">#{o.id}</td>
-                                <td className="py-3 font-medium">{o.customer_name}</td>
-                                <td className="py-3 font-bold">{o.total_amount} DH</td>
-                                <td className="py-3">
-                                    <span className={`px-2 py-1 rounded-full text-xs font-bold ${o.status === 'pending' ? 'bg-yellow-100 text-yellow-700' :
-                                        o.status === 'delivered' ? 'bg-green-100 text-green-700' :
-                                            'bg-gray-100 text-gray-600'
-                                        }`}>
-                                        {o.status === 'pending' ? 'En attente' :
-                                            o.status === 'delivered' ? 'Livrée' :
-                                                o.status === 'processing' ? 'Préparation' :
-                                                    o.status === 'shipped' ? 'Expédiée' :
-                                                        o.status === 'cancelled' ? 'Annulée' : o.status}
-                                    </span>
-                                </td>
+            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 overflow-hidden">
+                <h3 className="font-bold text-gray-700 mb-6 uppercase tracking-widest text-xs">Dernières commandes</h3>
+                <div className="overflow-x-auto -mx-6 px-6">
+                    <table className="w-full text-sm min-w-[600px]">
+                        <thead>
+                            <tr className="text-left text-gray-400 border-b border-gray-100">
+                                <th className="pb-4">#ID</th>
+                                <th className="pb-4">Client</th>
+                                <th className="pb-4">Montant</th>
+                                <th className="pb-4">Statut</th>
                             </tr>
-                        ))}
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            {stats.recent_orders?.map(o => (
+                                <tr key={o.id} className="border-b border-gray-50 hover:bg-gray-50">
+                                    <td className="py-4 text-gray-400">#{o.id}</td>
+                                    <td className="py-4 font-medium">{o.customer_name}</td>
+                                    <td className="py-4 font-bold">{o.total_amount} DH</td>
+                                    <td className="py-4">
+                                        <span className={`px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${o.status === 'pending' ? 'bg-yellow-100 text-yellow-700' :
+                                            o.status === 'delivered' ? 'bg-green-100 text-green-700' :
+                                                'bg-gray-100 text-gray-600'
+                                            }`}>
+                                            {o.status === 'pending' ? 'En attente' :
+                                                o.status === 'delivered' ? 'Livrée' :
+                                                    o.status === 'processing' ? 'Préparation' :
+                                                        o.status === 'shipped' ? 'Expédiée' :
+                                                            o.status === 'cancelled' ? 'Annulée' : o.status}
+                                        </span>
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
     );
@@ -352,47 +366,49 @@ function Products() {
 
             {/* Products Table */}
             <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-                <table className="w-full text-sm">
-                    <thead className="bg-gray-50 border-b border-gray-100">
-                        <tr className="text-left text-gray-400 text-xs uppercase tracking-widest">
-                            <th className="px-6 py-4">Image</th>
-                            <th className="px-6 py-4">Nom</th>
-                            <th className="px-6 py-4">Catégorie</th>
-                            <th className="px-6 py-4">Prix</th>
-                            <th className="px-6 py-4">Stock</th>
-                            <th className="px-6 py-4">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {products.map(p => (
-                            <tr key={p.id} className="border-b border-gray-50 hover:bg-gray-50 transition-colors">
-                                <td className="px-6 py-4">
-                                    <img loading="lazy" src={p.image} alt={p.name} className="w-14 h-14 object-cover rounded-lg bg-gray-100" onError={e => e.target.style.display = 'none'} />
-                                </td>
-                                <td className="px-6 py-4 font-bold text-gray-800">{p.name}</td>
-                                <td className="px-6 py-4 text-gray-500">{p.category?.name}</td>
-                                <td className="px-6 py-4">
-                                    <span className="font-bold">{p.discount_price ? <><span className="text-red-500">{p.discount_price}</span> <span className="text-gray-300 line-through text-xs">{p.price}</span></> : p.price} DH</span>
-                                </td>
-                                <td className="px-6 py-4">
-                                    <span className={`px-2 py-1 rounded-full text-xs font-bold ${p.stock > 10 ? 'bg-green-100 text-green-700' : p.stock > 0 ? 'bg-yellow-100 text-yellow-700' : 'bg-red-100 text-red-700'}`}>
-                                        {p.stock}
-                                    </span>
-                                </td>
-                                <td className="px-6 py-4">
-                                    <div className="flex gap-2">
-                                        <button onClick={() => openEdit(p)} className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-600 text-xs font-bold rounded-lg transition-all">
-                                            <Edit2 className="w-3 h-3" /> Modifier
-                                        </button>
-                                        <button onClick={() => handleDelete(p.id, p.name)} className="flex items-center gap-1.5 px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold rounded-lg transition-all">
-                                            <Trash2 className="w-3 h-3" /> Supprimer
-                                        </button>
-                                    </div>
-                                </td>
+                <div className="overflow-x-auto">
+                    <table className="w-full text-sm min-w-[1000px]">
+                        <thead className="bg-gray-50 border-b border-gray-100">
+                            <tr className="text-left text-gray-400 text-xs uppercase tracking-widest">
+                                <th className="px-6 py-4">Image</th>
+                                <th className="px-6 py-4">Nom</th>
+                                <th className="px-6 py-4">Catégorie</th>
+                                <th className="px-6 py-4">Prix</th>
+                                <th className="px-6 py-4">Stock</th>
+                                <th className="px-6 py-4">Actions</th>
                             </tr>
-                        ))}
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            {products.map(p => (
+                                <tr key={p.id} className="border-b border-gray-50 hover:bg-gray-50 transition-colors">
+                                    <td className="px-6 py-4">
+                                        <img loading="lazy" src={p.image} alt={p.name} className="w-14 h-14 object-cover rounded-lg bg-gray-100" onError={e => e.target.style.display = 'none'} />
+                                    </td>
+                                    <td className="px-6 py-4 font-bold text-gray-800">{p.name}</td>
+                                    <td className="px-6 py-4 text-gray-500">{p.category?.name}</td>
+                                    <td className="px-6 py-4">
+                                        <span className="font-bold">{p.discount_price ? <><span className="text-red-500">{p.discount_price}</span> <span className="text-gray-300 line-through text-xs">{p.price}</span></> : p.price} DH</span>
+                                    </td>
+                                    <td className="px-6 py-4">
+                                        <span className={`px-2 py-1 rounded-full text-xs font-bold ${p.stock > 10 ? 'bg-green-100 text-green-700' : p.stock > 0 ? 'bg-yellow-100 text-yellow-700' : 'bg-red-100 text-red-700'}`}>
+                                            {p.stock}
+                                        </span>
+                                    </td>
+                                    <td className="px-6 py-4">
+                                        <div className="flex gap-2">
+                                            <button onClick={() => openEdit(p)} className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-600 text-xs font-bold rounded-lg transition-all">
+                                                <Edit2 className="w-3 h-3" />
+                                            </button>
+                                            <button onClick={() => handleDelete(p.id, p.name)} className="flex items-center gap-1.5 px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold rounded-lg transition-all">
+                                                <Trash2 className="w-3 h-3" />
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
     );
@@ -703,38 +719,40 @@ function Users() {
         <div className="p-8">
             <h2 className="text-2xl font-bold text-gray-800 mb-8">Gestion des Utilisateurs</h2>
             <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-                <table className="w-full text-sm text-left">
-                    <thead className="bg-gray-50 border-b border-gray-100">
-                        <tr className="text-gray-400 text-xs uppercase tracking-widest">
-                            <th className="px-6 py-4">Nom</th>
-                            <th className="px-6 py-4">Email</th>
-                            <th className="px-6 py-4">Rôle</th>
-                            <th className="px-6 py-4">Date d'inscription</th>
-                            <th className="px-6 py-4">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {users.map(u => (
-                            <tr key={u.id} className="border-b border-gray-50 hover:bg-gray-50 transition-colors">
-                                <td className="px-6 py-4 font-bold text-gray-800">{u.name}</td>
-                                <td className="px-6 py-4 text-gray-500">{u.email}</td>
-                                <td className="px-6 py-4">
-                                    <span className={`px-2 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${u.is_admin ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700'}`}>
-                                        {u.is_admin ? 'Admin' : 'Client'}
-                                    </span>
-                                </td>
-                                <td className="px-6 py-4 text-gray-400">{new Date(u.created_at).toLocaleDateString('fr-FR')}</td>
-                                <td className="px-6 py-4">
-                                    {!u.is_admin && (
-                                        <button onClick={() => handleDelete(u.id, u.name)} className="flex items-center gap-1.5 px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold rounded-lg transition-all">
-                                            <Trash2 className="w-3 h-3" /> Supprimer
-                                        </button>
-                                    )}
-                                </td>
+                <div className="overflow-x-auto">
+                    <table className="w-full text-sm text-left min-w-[800px]">
+                        <thead className="bg-gray-50 border-b border-gray-100">
+                            <tr className="text-gray-400 text-xs uppercase tracking-widest">
+                                <th className="px-6 py-4">Nom</th>
+                                <th className="px-6 py-4">Email</th>
+                                <th className="px-6 py-4">Rôle</th>
+                                <th className="px-6 py-4">Date d'inscription</th>
+                                <th className="px-6 py-4">Actions</th>
                             </tr>
-                        ))}
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            {users.map(u => (
+                                <tr key={u.id} className="border-b border-gray-50 hover:bg-gray-50 transition-colors">
+                                    <td className="px-6 py-4 font-bold text-gray-800">{u.name}</td>
+                                    <td className="px-6 py-4 text-gray-500">{u.email}</td>
+                                    <td className="px-6 py-4">
+                                        <span className={`px-2 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${u.is_admin ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700'}`}>
+                                            {u.is_admin ? 'Admin' : 'Client'}
+                                        </span>
+                                    </td>
+                                    <td className="px-6 py-4 text-gray-400">{new Date(u.created_at).toLocaleDateString('fr-FR')}</td>
+                                    <td className="px-6 py-4">
+                                        {!u.is_admin && (
+                                            <button onClick={() => handleDelete(u.id, u.name)} className="flex items-center gap-1.5 px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold rounded-lg transition-all">
+                                                <Trash2 className="w-3 h-3" /> Supprimer
+                                            </button>
+                                        )}
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
     );
@@ -744,18 +762,33 @@ function Users() {
 export default function AdminApp() {
     const { logout } = useAuth();
     const navigate = useNavigate();
+    const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
     return (
         <div className="flex min-h-screen bg-gray-50">
-            <Sidebar onLogout={() => { logout(); navigate('/login'); }} />
-            <main className="flex-1 overflow-y-auto relative">
-                <Routes>
-                    <Route path="/" element={<Dashboard />} />
-                    <Route path="/products" element={<Products />} />
-                    <Route path="/categories" element={<Categories />} />
-                    <Route path="/orders" element={<Orders />} />
-                    <Route path="/users" element={<Users />} />
-                </Routes>
+            <Sidebar onLogout={() => { logout(); navigate('/login'); }} isOpen={isSidebarOpen} setIsOpen={setIsSidebarOpen} />
+            
+            <main className="flex-1 min-w-0 overflow-y-auto relative">
+                {/* Mobile Header */}
+                <header className="lg:hidden bg-white border-b border-gray-200 p-4 flex items-center justify-between sticky top-0 z-30">
+                    <button onClick={() => setIsSidebarOpen(true)} className="p-2 hover:bg-gray-50 rounded-lg transition-colors">
+                        <LayoutDashboard className="w-6 h-6 text-gray-600" />
+                    </button>
+                    <h1 className="text-lg font-serif font-bold uppercase tracking-widest">
+                        MOUTII <span className="text-gold-600">Admin</span>
+                    </h1>
+                    <div className="w-10"></div> {/* Spacer for alignment */}
+                </header>
+
+                <div className="max-w-[1600px] mx-auto">
+                    <Routes>
+                        <Route path="/" element={<Dashboard />} />
+                        <Route path="/products" element={<Products />} />
+                        <Route path="/categories" element={<Categories />} />
+                        <Route path="/orders" element={<Orders />} />
+                        <Route path="/users" element={<Users />} />
+                    </Routes>
+                </div>
             </main>
         </div>
     );

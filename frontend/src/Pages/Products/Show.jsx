@@ -93,22 +93,22 @@ export default function Show() {
                     </div>
 
                     {/* Product Info */}
-                    <div className="flex flex-col justify-center">
-                        <p className="text-gold-600 text-xs font-bold uppercase tracking-[0.3em] mb-4">{product.category?.name}</p>
-                        <h1 className="text-4xl font-serif font-bold uppercase tracking-tighter mb-6">{product.name}</h1>
+                    <div className="flex flex-col justify-center mt-8 md:mt-0">
+                        <p className="text-gold-600 text-[10px] sm:text-xs font-bold uppercase tracking-[0.3em] mb-4">{product.category?.name}</p>
+                        <h1 className="text-3xl sm:text-4xl md:text-5xl font-serif font-bold uppercase tracking-tighter mb-6 leading-tight">{product.name}</h1>
 
                         <div className="flex items-center space-x-4 mb-8">
                             {product.discount_price ? (
                                 <>
-                                    <span className="text-3xl font-bold text-red-600">{product.discount_price} DH</span>
-                                    <span className="text-xl text-gray-400 line-through font-light">{product.price} DH</span>
+                                    <span className="text-2xl sm:text-3xl font-bold text-red-600">{product.discount_price} DH</span>
+                                    <span className="text-lg sm:text-xl text-gray-400 line-through font-light">{product.price} DH</span>
                                 </>
                             ) : (
-                                <span className="text-3xl font-bold text-black">{product.price} DH</span>
+                                <span className="text-2xl sm:text-3xl font-bold text-black">{product.price} DH</span>
                             )}
                         </div>
 
-                        <div className="prose prose-sm text-gray-600 mb-10 leading-relaxed italic">
+                        <div className="prose prose-sm text-gray-600 mb-10 leading-relaxed italic border-l-4 border-gold-500 pl-6 py-2 bg-gray-50/50">
                             <p>{product.description}</p>
                         </div>
 

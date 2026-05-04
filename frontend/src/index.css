@@ -11,10 +11,25 @@
         min-height: 100vh;
         background-color: #ffffff;
         color: #111827;
-        display: block;
-        place-items: unset;
+        overflow-x: hidden;
+        -webkit-tap-highlight-color: transparent;
     }
     *, *::before, *::after {
         box-sizing: border-box;
+    }
+    img {
+        max-width: 100%;
+        height: auto;
+        display: block;
+    }
+}
+
+@layer utilities {
+    .text-gold-600 { color: #d4af37; }
+    .bg-gold-600 { background-color: #d4af37; }
+    .border-gold-600 { border-color: #d4af37; }
+    
+    .gold-gradient {
+        background: linear-gradient(135deg, #d4af37 0%, #f7e08b 50%, #d4af37 100%);
     }
 }

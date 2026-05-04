@@ -32,7 +32,7 @@ export default function Index() {
             {/* Header Section */}
             <div className="bg-black py-20">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-white">
-                    <h1 className="text-5xl font-serif font-bold uppercase tracking-tighter mb-4">La Boutique</h1>
+                    <h1 className="text-3xl sm:text-5xl font-serif font-bold uppercase tracking-tighter mb-4">La Boutique</h1>
                     <nav className="flex justify-center items-center space-x-2 text-[10px] uppercase tracking-[0.3em] text-gray-400">
                         <Link to="/" className="hover:text-gold-500 transition-colors">Accueil</Link>
                         <span>/</span>
