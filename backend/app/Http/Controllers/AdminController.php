@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Models\Order;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\DB;
 
 class AdminController extends Controller
 {
@@ -174,7 +175,16 @@ class AdminController extends Controller
 
     public function deleteOrder(Order $order)
     {
-        $order->delete();
-        return response()->json(['message' => 'Commande supprimée avec succès.']);
+        DB::transaction(function () use ($order) {
+            // Restore stock for each item
+            foreach ($order->items as $item) {
+                if ($item->product) {
+                    $item->product->increment('stock', $item->quantity);
+                }
+            }
+            $order->delete();
+        });
+
+        return response()->json(['message' => 'Commande supprimée et stock restauré avec succès.']);
     }
 }
