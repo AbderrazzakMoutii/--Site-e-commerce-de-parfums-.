@@ -39,17 +39,39 @@ class AdminController extends Controller
 
     public function toggleBan(Request $request, User $user)
     {
-        if ($user->is_admin) {
-            return response()->json(['message' => 'Impossible de bannir un administrateur.'], 422);
+        if ($user->id === auth()->id()) {
+            return response()->json(['message' => 'Action impossible sur votre propre compte.'], 403);
         }
 
-        $user->is_banned = !$user->is_banned;
+        $user->status = $user->status === 'banned' ? 'active' : 'banned';
+        $user->is_banned = $user->status === 'banned';
         $user->ban_reason = $user->is_banned ? ($request->reason ?? 'Non spécifiée') : null;
         $user->banned_at = $user->is_banned ? now() : null;
         $user->save();
 
-        $status = $user->is_banned ? 'banni' : 'débanni';
-        return response()->json(['message' => "Utilisateur $status avec succès.", 'user' => $user]);
+        $statusLabel = $user->status === 'banned' ? 'banni' : 'débanni';
+        return response()->json(['message' => "Utilisateur $statusLabel avec succès.", 'user' => $user]);
+    }
+
+    public function updateStatus(Request $request, User $user)
+    {
+        $validated = $request->validate([
+            'status' => 'required|in:active,inactive,banned',
+        ]);
+
+        if ($user->id === auth()->id() && $validated['status'] !== 'active') {
+            return response()->json(['message' => 'Action impossible sur votre propre compte.'], 403);
+        }
+
+        $user->status = $validated['status'];
+        $user->is_banned = $user->status === 'banned';
+        if (!$user->is_banned) {
+            $user->ban_reason = null;
+            $user->banned_at = null;
+        }
+        $user->save();
+
+        return response()->json(['message' => 'Statut mis à jour.', 'user' => $user]);
     }
 
     public function resetPassword(User $user)

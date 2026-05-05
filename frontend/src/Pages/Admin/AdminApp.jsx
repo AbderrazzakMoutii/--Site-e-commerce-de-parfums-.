@@ -1168,15 +1168,16 @@ function Users() {
     const stats = {
         total: users.length,
         admins: users.filter(u => u.is_admin).length,
-        active: users.length, // Mock for now
-        banned: 0 // Mock for now
+        active: users.filter(u => u.status === 'active').length,
+        inactive: users.filter(u => u.status === 'inactive').length,
+        banned: users.filter(u => u.status === 'banned').length
     };
 
     const filteredUsers = users.filter(u => {
         const matchesSearch = u.name.toLowerCase().includes(search.toLowerCase()) || u.email.toLowerCase().includes(search.toLowerCase());
         const matchesRole = filterRole === 'all' || (filterRole === 'admin' ? u.is_admin : !u.is_admin);
-        // Status filter is mock for now
-        return matchesSearch && matchesRole;
+        const matchesStatus = filterStatus === 'all' || u.status === filterStatus;
+        return matchesSearch && matchesRole && matchesStatus;
     });
 
     if (loading) return (
@@ -1280,8 +1281,12 @@ function Users() {
                                         </span>
                                     </td>
                                     <td className="px-4 py-6 text-center">
-                                        <span className="inline-flex px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-[0.1em] bg-green-50 text-green-600 border border-green-100 group-hover:bg-green-600 group-hover:text-white transition-all">
-                                            Actif
+                                        <span className={`inline-flex px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-[0.1em] border transition-all ${
+                                            u.status === 'banned' ? 'bg-red-50 text-red-600 border-red-100 group-hover:bg-red-600 group-hover:text-white' :
+                                            u.status === 'inactive' ? 'bg-gray-50 text-gray-400 border-gray-100 group-hover:bg-gray-400 group-hover:text-white' :
+                                            'bg-green-50 text-green-600 border-green-100 group-hover:bg-green-600 group-hover:text-white'
+                                        }`}>
+                                            {u.status === 'active' ? 'Actif' : u.status === 'inactive' ? 'Inactif' : 'Banni'}
                                         </span>
                                     </td>
                                     <td className="px-4 py-6 text-center text-gray-500 font-bold text-[11px] whitespace-nowrap">
@@ -1504,10 +1509,13 @@ function Users() {
                                             <p className="text-sm text-gray-500 font-medium mb-2">{selectedUser.email}</p>
                                             <div className="flex gap-2">
                                                 <span className="px-3 py-1 rounded-lg bg-blue-50 text-blue-600 text-[10px] font-black uppercase tracking-wider">Client</span>
-                                                {selectedUser.is_banned && (
+                                                {selectedUser.status === 'banned' && (
                                                     <span className="px-3 py-1 rounded-lg bg-red-50 text-red-600 text-[10px] font-black uppercase tracking-wider">Banni</span>
                                                 )}
-                                                {!selectedUser.is_banned && (
+                                                {selectedUser.status === 'inactive' && (
+                                                    <span className="px-3 py-1 rounded-lg bg-gray-50 text-gray-400 text-[10px] font-black uppercase tracking-wider">Inactif</span>
+                                                )}
+                                                {selectedUser.status === 'active' && (
                                                     <span className="px-3 py-1 rounded-lg bg-green-50 text-green-600 text-[10px] font-black uppercase tracking-wider">Actif</span>
                                                 )}
                                             </div>
