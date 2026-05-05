@@ -29,6 +29,8 @@ export default function Home() {
                     <img
                         src="/images/hero.webp"
                         alt="Luxury Perfume"
+                        fetchpriority="high"
+                        loading="eager"
                         className="w-full h-full object-cover object-[70%_center] md:object-center"
                     />
                     <div className="absolute inset-0 bg-black/40"></div>
@@ -108,7 +110,14 @@ export default function Home() {
 
                                 return (
                                     <Link key={cat.id} to={`/shop?category=${cat.slug}`} className="relative h-[300px] sm:h-[400px] group overflow-hidden bg-black rounded-2xl">
-                                        <img loading="lazy" src={cat.image || defaultImg} alt={cat.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000 opacity-70 group-hover:opacity-50" />
+                                        <img 
+                                    loading="lazy" 
+                                    src={`${cat.image || defaultImg}?width=500&quality=50`} 
+                                    srcSet={`${cat.image || defaultImg}?width=400&quality=40 400w, ${cat.image || defaultImg}?width=800&quality=40 800w`}
+                                    sizes="(max-width: 640px) 100vw, 33vw"
+                                    alt={cat.name} 
+                                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000 opacity-70 group-hover:opacity-50" 
+                                />
                                         <div className="absolute inset-0 flex flex-col items-center justify-center text-white text-center p-6 sm:p-8">
                                             <h3 className="text-xl sm:text-2xl font-serif font-bold mb-4 uppercase tracking-widest">{cat.name}</h3>
                                             <span className="px-6 py-2 border border-white text-[10px] font-bold uppercase tracking-widest group-hover:bg-white group-hover:text-black transition-all">
@@ -145,9 +154,9 @@ export default function Home() {
                                     <Link to={`/products/${product.slug}`} className="block relative overflow-hidden bg-gray-50 aspect-[4/5] rounded-xl mb-6">
                                         <img
                                             loading="lazy"
-                                            src={`${product.image}?width=400&quality=50`}
-                                            srcSet={`${product.image}?width=300&quality=50 300w, ${product.image}?width=600&quality=50 600w`}
-                                            sizes="(max-width: 640px) 50vw, 300px"
+                                            src={`${product.image}?width=350&quality=40`}
+                                            srcSet={`${product.image}?width=350&quality=40 350w, ${product.image}?width=700&quality=40 700w`}
+                                            sizes="(max-width: 640px) 50vw, 350px"
                                             alt={product.name}
                                             className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
                                         />
