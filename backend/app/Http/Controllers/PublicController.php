@@ -12,7 +12,7 @@ class PublicController extends Controller
     {
         return response()->json(cache()->remember('home_data', 300, function() {
             return [
-                'allProducts' => Product::with('category')->latest()->get(),
+                'allProducts' => Product::with('category')->latest()->take(8)->get(),
                 'categories' => Category::all(),
             ];
         }));
