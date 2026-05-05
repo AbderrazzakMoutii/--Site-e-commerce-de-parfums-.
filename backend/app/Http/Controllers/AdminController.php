@@ -59,19 +59,25 @@ class AdminController extends Controller
             'status' => 'required|in:active,inactive,banned',
         ]);
 
-        if ($user->id === auth()->id() && $validated['status'] !== 'active') {
+        // Simple check to prevent self-deactivation if auth is working
+        if (auth()->check() && $user->id === auth()->id() && $validated['status'] !== 'active') {
             return response()->json(['message' => 'Action impossible sur votre propre compte.'], 403);
         }
 
         $user->status = $validated['status'];
         $user->is_banned = $user->status === 'banned';
-        if (!$user->is_banned) {
-            $user->ban_reason = null;
+        
+        if ($user->status === 'banned') {
+            $user->banned_at = now();
+            $user->ban_reason = $request->reason ?? 'Action administrative';
+        } else {
             $user->banned_at = null;
+            $user->ban_reason = null;
         }
+        
         $user->save();
 
-        return response()->json(['message' => 'Statut mis à jour.', 'user' => $user]);
+        return response()->json(['message' => 'Statut mis à jour avec succès.', 'user' => $user]);
     }
 
     public function resetPassword(User $user)

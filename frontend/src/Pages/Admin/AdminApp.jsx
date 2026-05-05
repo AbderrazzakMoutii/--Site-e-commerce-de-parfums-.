@@ -1146,6 +1146,7 @@ function Users() {
         try {
             const r = await axios.put(`${API}/users/${selectedUser.id}/status`, { status: tempStatus });
             setUsers(users.map(u => u.id === selectedUser.id ? r.data.user : u));
+            setSelectedUser(r.data.user);
             Alert.success('Statut mis à jour avec succès.');
             setShowStatusModal(false);
         } catch (err) {
@@ -1679,10 +1680,10 @@ function Users() {
                             <div className="p-8 bg-white border-t border-gray-100 relative">
                                 <div className="flex flex-wrap gap-3">
                                     <button 
-                                        onClick={() => handleBanToggle(selectedUser)}
-                                        className={`flex items-center gap-2 px-5 py-3 border rounded-xl transition-all font-bold text-xs shadow-sm ${selectedUser.is_banned ? 'bg-green-50 border-green-200 text-green-700 hover:bg-green-100' : 'bg-white border-gray-200 text-gray-900 hover:bg-gray-50'}`}
+                                        onClick={() => { setTempStatus(selectedUser.status || 'active'); setShowStatusModal(true); }}
+                                        className={`flex items-center gap-2 px-5 py-3 border rounded-xl transition-all font-bold text-xs shadow-sm bg-white border-gray-200 text-gray-900 hover:bg-gray-50`}
                                     >
-                                        {selectedUser.is_banned ? 'Débannir' : 'Bannir'} <ArrowUpRight className="w-3.5 h-3.5" />
+                                        Modifier Statut <ArrowUpRight className="w-3.5 h-3.5" />
                                     </button>
                                     <button 
                                         onClick={() => { setShowProfileModal(false); setShowRoleModal(true); }}
