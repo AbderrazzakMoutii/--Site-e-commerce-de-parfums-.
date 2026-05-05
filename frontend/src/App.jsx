@@ -1,13 +1,16 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
-import Home from './Pages/Home';
-import Checkout from './Pages/Checkout';
-import ShopIndex from './Pages/Products/Index';
-import ProductShow from './Pages/Products/Show';
-import AdminApp from './Pages/Admin/AdminApp';
-import Login from './Pages/Auth/Login';
-import Register from './Pages/Auth/Register';
-import Orders from './Pages/Profile/Orders';
+
+// Lazy loading components
+const Home = lazy(() => import('./Pages/Home'));
+const Checkout = lazy(() => import('./Pages/Checkout'));
+const ShopIndex = lazy(() => import('./Pages/Products/Index'));
+const ProductShow = lazy(() => import('./Pages/Products/Show'));
+const AdminApp = lazy(() => import('./Pages/Admin/AdminApp'));
+const Login = lazy(() => import('./Pages/Auth/Login'));
+const Register = lazy(() => import('./Pages/Auth/Register'));
+const Orders = lazy(() => import('./Pages/Profile/Orders'));
 
 function AppRoutes() {
   const { user, loading } = useAuth();
@@ -17,22 +20,24 @@ function AppRoutes() {
   }
 
   return (
-    <Routes>
-      <Route path="/"               element={<Home />} />
-      <Route path="/shop"           element={<ShopIndex />} />
-      <Route path="/products/:slug" element={<ProductShow />} />
-      <Route path="/checkout"       element={user ? <Checkout /> : <Navigate to="/login" replace />} />
-      <Route path="/orders"         element={user ? <Orders /> : <Navigate to="/login" replace />} />
-      <Route path="/login"          element={user ? <Navigate to={user.is_admin ? "/admin" : "/"} replace /> : <Login />} />
-      <Route path="/register"       element={user ? <Navigate to="/" replace /> : <Register />} />
-      
-      {/* Admin Routes */}
-      <Route path="/admin/*" element={
-          user && user.is_admin ? <AdminApp /> : <Navigate to="/" replace />
-      } />
-      
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+    <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-white text-gold-600 font-bold tracking-[0.2em]">MOUTII...</div>}>
+      <Routes>
+        <Route path="/"               element={<Home />} />
+        <Route path="/shop"           element={<ShopIndex />} />
+        <Route path="/products/:slug" element={<ProductShow />} />
+        <Route path="/checkout"       element={user ? <Checkout /> : <Navigate to="/login" replace />} />
+        <Route path="/orders"         element={user ? <Orders /> : <Navigate to="/login" replace />} />
+        <Route path="/login"          element={user ? <Navigate to={user.is_admin ? "/admin" : "/"} replace /> : <Login />} />
+        <Route path="/register"       element={user ? <Navigate to="/" replace /> : <Register />} />
+        
+        {/* Admin Routes */}
+        <Route path="/admin/*" element={
+            user && user.is_admin ? <AdminApp /> : <Navigate to="/" replace />
+        } />
+        
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </Suspense>
   );
 }
 

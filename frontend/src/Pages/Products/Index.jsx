@@ -89,6 +89,7 @@ export default function Index() {
                             <div key={product.id} className="group bg-white p-4 rounded-2xl shadow-sm hover:shadow-2xl transition-all duration-700">
                                 <Link to={`/products/${product.slug}`} className="block relative overflow-hidden bg-gray-50 aspect-[4/5] rounded-xl mb-6">
                                     <img
+                                        loading="lazy"
                                         src={product.image}
                                         alt={product.name}
                                         className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000"

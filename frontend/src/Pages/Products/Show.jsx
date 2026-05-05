@@ -98,6 +98,7 @@ export default function Show() {
                     {/* Product Image */}
                     <div className="bg-gray-50 aspect-square overflow-hidden group">
                         <img
+                            loading="lazy"
                             src={product.image}
                             alt={product.name}
                             className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105"
