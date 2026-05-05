@@ -1360,14 +1360,17 @@ function Users() {
                                             >
                                                 Rôle <ArrowUpRight className="w-3.5 h-3.5 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 transition-transform" />
                                             </button>
-                                            {u.id !== user?.id && (
-                                                <button 
-                                                    onClick={() => handleDelete(u.id, u.name)}
-                                                    className="p-2.5 text-gray-300 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all"
-                                                >
-                                                    <Trash2 className="w-4 h-4" />
-                                                </button>
-                                            )}
+                                            <button 
+                                                onClick={() => handleDelete(u.id, u.name)}
+                                                disabled={u.id === user?.id}
+                                                className={`p-2.5 transition-all rounded-xl ${
+                                                    u.id === user?.id 
+                                                    ? 'text-gray-100 cursor-not-allowed opacity-20' 
+                                                    : 'text-gray-300 hover:text-red-500 hover:bg-red-50'
+                                                }`}
+                                            >
+                                                <Trash2 className="w-4 h-4" />
+                                            </button>
                                         </div>
                                     </td>
                                 </tr>
