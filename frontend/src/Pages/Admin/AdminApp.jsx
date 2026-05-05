@@ -1138,6 +1138,33 @@ function Users() {
         }
     };
 
+    const handleBanToggle = async (user) => {
+        const action = user.is_banned ? 'débannir' : 'bannir';
+        const res = await Alert.confirm(`Souhaitez-vous vraiment ${action} ${user.name} ?`);
+        if (!res.isConfirmed) return;
+
+        try {
+            const r = await axios.put(`${API}/users/${user.id}/ban`);
+            setUsers(users.map(u => u.id === user.id ? r.data.user : u));
+            setSelectedUser(r.data.user);
+            Alert.success(r.data.message);
+        } catch (err) {
+            Alert.error('Erreur lors du changement de statut.');
+        }
+    };
+
+    const handleResetPassword = async (user) => {
+        const res = await Alert.confirm(`Réinitialiser le mot de passe de ${user.name} ?`);
+        if (!res.isConfirmed) return;
+
+        try {
+            const r = await axios.post(`${API}/users/${user.id}/reset-password`);
+            Alert.success(`Nouveau mot de passe : ${r.data.new_password}`);
+        } catch (err) {
+            Alert.error('Erreur lors de la réinitialisation.');
+        }
+    };
+
     const stats = {
         total: users.length,
         admins: users.filter(u => u.is_admin).length,
@@ -1469,7 +1496,7 @@ function Users() {
                                 {/* Header */}
                                 <div className="flex items-center justify-between">
                                     <div className="flex items-center gap-5">
-                                        <div className="w-20 h-20 rounded-full bg-[#F3EFE5] flex items-center justify-center text-2xl font-bold text-[#8B7355] border-4 border-white shadow-sm">
+                                        <div className={`w-20 h-20 rounded-full flex items-center justify-center text-2xl font-bold border-4 border-white shadow-sm ${selectedUser.is_banned ? 'bg-red-50 text-red-600' : 'bg-[#F3EFE5] text-[#8B7355]'}`}>
                                             {selectedUser.name.split(' ').map(n => n[0]).join('')}
                                         </div>
                                         <div>
@@ -1477,7 +1504,12 @@ function Users() {
                                             <p className="text-sm text-gray-500 font-medium mb-2">{selectedUser.email}</p>
                                             <div className="flex gap-2">
                                                 <span className="px-3 py-1 rounded-lg bg-blue-50 text-blue-600 text-[10px] font-black uppercase tracking-wider">Client</span>
-                                                <span className="px-3 py-1 rounded-lg bg-red-50 text-red-600 text-[10px] font-black uppercase tracking-wider">Banni</span>
+                                                {selectedUser.is_banned && (
+                                                    <span className="px-3 py-1 rounded-lg bg-red-50 text-red-600 text-[10px] font-black uppercase tracking-wider">Banni</span>
+                                                )}
+                                                {!selectedUser.is_banned && (
+                                                    <span className="px-3 py-1 rounded-lg bg-green-50 text-green-600 text-[10px] font-black uppercase tracking-wider">Actif</span>
+                                                )}
                                             </div>
                                         </div>
                                     </div>
@@ -1487,20 +1519,24 @@ function Users() {
                                 </div>
 
                                 {/* Ban Alert */}
-                                <div className="p-4 bg-red-50 rounded-2xl border border-red-100 flex items-center gap-3">
-                                    <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
-                                    <p className="text-xs font-bold text-red-700">Ce compte est banni depuis le 22 avr. 2024 — accès bloqué.</p>
-                                </div>
+                                {selectedUser.is_banned && (
+                                    <div className="p-4 bg-red-50 rounded-2xl border border-red-100 flex items-center gap-3">
+                                        <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
+                                        <p className="text-xs font-bold text-red-700">
+                                            Ce compte est banni depuis le {new Date(selectedUser.banned_at).toLocaleDateString('fr-FR')} — accès bloqué.
+                                        </p>
+                                    </div>
+                                )}
 
                                 {/* Info Card */}
                                 <div className="bg-white rounded-[24px] border border-gray-100 shadow-sm overflow-hidden">
                                     {[
-                                        { label: 'Téléphone', value: selectedUser.phone || '+212 6 62 33 44 55' },
-                                        { label: 'Date d\'inscription', value: '22 avr. 2024' },
-                                        { label: 'Dernière connexion', value: '22 avr. 2024 à 17:05' },
-                                        { label: 'Ville', value: selectedUser.city || 'Rabat, Maroc' },
-                                        { label: 'Raison du ban', value: 'Comportement abusif', color: 'text-red-600' },
-                                    ].map((item, idx) => (
+                                        { label: 'Téléphone', value: selectedUser.phone || 'Non renseigné' },
+                                        { label: 'Date d\'inscription', value: new Date(selectedUser.created_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) },
+                                        { label: 'Dernière connexion', value: selectedUser.last_login_at ? new Date(selectedUser.last_login_at).toLocaleString('fr-FR') : 'Jamais' },
+                                        { label: 'Ville', value: selectedUser.city || 'Non renseignée' },
+                                        selectedUser.is_banned && { label: 'Raison du ban', value: selectedUser.ban_reason || 'Comportement abusif', color: 'text-red-600' },
+                                    ].filter(Boolean).map((item, idx) => (
                                         <div key={idx} className="flex items-center justify-between p-5 border-b border-gray-50 last:border-0">
                                             <span className="text-sm text-gray-500 font-medium">{item.label}</span>
                                             <span className={`text-sm font-bold ${item.color || 'text-gray-900'}`}>{item.value}</span>
@@ -1510,35 +1546,39 @@ function Users() {
 
                                 {/* Order History */}
                                 <div className="space-y-4">
-                                    <h4 className="text-sm font-black text-gray-400 uppercase tracking-widest ml-1">Historique des commandes</h4>
+                                    <h4 className="text-sm font-black text-gray-400 uppercase tracking-widest ml-1">Historique des commandes ({selectedUser.orders_count})</h4>
                                     <div className="bg-white rounded-[24px] border border-gray-100 shadow-sm p-4 space-y-3">
-                                        {[
-                                            { id: '#00120', date: '29 avr. 2024', amount: '420 MAD', status: 'Annulée', statusColor: 'bg-red-50 text-red-600' },
-                                            { id: '#00098', date: '10 avr. 2024', amount: '310 MAD', status: 'Livrée', statusColor: 'bg-green-50 text-green-600' },
-                                        ].map((order, idx) => (
-                                            <div key={idx} className="flex items-center justify-between p-4 bg-gray-50/50 rounded-2xl border border-gray-50 hover:border-gray-200 transition-all group">
-                                                <div className="flex items-center gap-4">
-                                                    <span className="text-xs font-black text-gray-400">{order.id}</span>
-                                                    <span className="text-sm font-bold text-gray-600">{order.date}</span>
+                                        {selectedUser.orders?.length > 0 ? (
+                                            selectedUser.orders.map((order, idx) => (
+                                                <div key={idx} className="flex items-center justify-between p-4 bg-gray-50/50 rounded-2xl border border-gray-50 hover:border-gray-200 transition-all group">
+                                                    <div className="flex items-center gap-4">
+                                                        <span className="text-xs font-black text-gray-400">#{order.id.toString().padStart(5, '0')}</span>
+                                                        <span className="text-sm font-bold text-gray-600">{new Date(order.created_at).toLocaleDateString('fr-FR')}</span>
+                                                    </div>
+                                                    <div className="flex items-center gap-6">
+                                                        <span className="text-sm font-black text-gray-900">{order.total_amount} MAD</span>
+                                                        <span className={`px-3 py-1 rounded-lg text-[9px] font-black uppercase tracking-wider ${
+                                                            order.status === 'cancelled' ? 'bg-red-50 text-red-600' : 
+                                                            order.status === 'delivered' ? 'bg-green-50 text-green-600' : 'bg-blue-50 text-blue-600'
+                                                        }`}>{order.status === 'cancelled' ? 'Annulée' : order.status === 'delivered' ? 'Livrée' : 'En cours'}</span>
+                                                    </div>
                                                 </div>
-                                                <div className="flex items-center gap-6">
-                                                    <span className="text-sm font-black text-gray-900">{order.amount}</span>
-                                                    <span className={`px-3 py-1 rounded-lg text-[9px] font-black uppercase tracking-wider ${order.statusColor}`}>{order.status}</span>
-                                                </div>
-                                            </div>
-                                        ))}
+                                            ))
+                                        ) : (
+                                            <p className="text-center py-4 text-xs text-gray-400 font-bold uppercase tracking-widest">Aucune commande</p>
+                                        )}
                                     </div>
                                 </div>
 
-                                {/* Recent Activity */}
+                                {/* Recent Activity (Partially Dynamic) */}
                                 <div className="space-y-4">
                                     <h4 className="text-sm font-black text-gray-400 uppercase tracking-widest ml-1">Activité récente</h4>
                                     <div className="bg-white rounded-[24px] border border-gray-100 shadow-sm p-6 space-y-5">
                                         {[
-                                            { text: 'Tentative de connexion échouée (x3)', date: '22 avr. 2024 17:02' },
-                                            { text: 'Commande #00120 annulée', date: '22 avr. 2024 15:30' },
-                                            { text: 'Compte banni par Youssef Alami', date: '22 avr. 2024 17:05' },
-                                        ].map((act, idx) => (
+                                            selectedUser.last_login_at && { text: 'Dernière connexion réussie', date: new Date(selectedUser.last_login_at).toLocaleString('fr-FR') },
+                                            selectedUser.is_banned && { text: `Compte banni : ${selectedUser.ban_reason}`, date: new Date(selectedUser.banned_at).toLocaleString('fr-FR') },
+                                            { text: 'Compte créé', date: new Date(selectedUser.created_at).toLocaleString('fr-FR') },
+                                        ].filter(Boolean).map((act, idx) => (
                                             <div key={idx} className="flex items-center justify-between">
                                                 <p className="text-sm font-bold text-gray-800">{act.text}</p>
                                                 <p className="text-[11px] font-medium text-gray-400">{act.date}</p>
@@ -1551,26 +1591,35 @@ function Users() {
                             {/* Actions Footer */}
                             <div className="p-8 bg-white border-t border-gray-100 relative">
                                 <div className="flex flex-wrap gap-3">
-                                    <button className="flex items-center gap-2 px-5 py-3 bg-white border border-gray-200 text-gray-900 rounded-xl hover:bg-gray-50 transition-all font-bold text-xs shadow-sm">
-                                        Débannir <ArrowUpRight className="w-3.5 h-3.5 text-gray-400" />
+                                    <button 
+                                        onClick={() => handleBanToggle(selectedUser)}
+                                        className={`flex items-center gap-2 px-5 py-3 border rounded-xl transition-all font-bold text-xs shadow-sm ${selectedUser.is_banned ? 'bg-green-50 border-green-200 text-green-700 hover:bg-green-100' : 'bg-white border-gray-200 text-gray-900 hover:bg-gray-50'}`}
+                                    >
+                                        {selectedUser.is_banned ? 'Débannir' : 'Bannir'} <ArrowUpRight className="w-3.5 h-3.5" />
                                     </button>
                                     <button 
                                         onClick={() => { setShowProfileModal(false); setShowRoleModal(true); }}
                                         className="flex items-center gap-2 px-5 py-3 bg-white border border-gray-200 text-gray-900 rounded-xl hover:bg-gray-50 transition-all font-bold text-xs shadow-sm"
                                     >
-                                        Changer rôle <ArrowUpRight className="w-3.5 h-3.5 text-gray-400" />
+                                        Changer rôle <ArrowUpRight className="w-3.5 h-3.5" />
                                     </button>
-                                    <button className="flex items-center gap-2 px-5 py-3 bg-white border border-gray-200 text-gray-900 rounded-xl hover:bg-gray-50 transition-all font-bold text-xs shadow-sm">
-                                        Réinit. mdp <ArrowUpRight className="w-3.5 h-3.5 text-gray-400" />
+                                    <button 
+                                        onClick={() => handleResetPassword(selectedUser)}
+                                        className="flex items-center gap-2 px-5 py-3 bg-white border border-gray-200 text-gray-900 rounded-xl hover:bg-gray-50 transition-all font-bold text-xs shadow-sm"
+                                    >
+                                        Réinit. mdp <ArrowUpRight className="w-3.5 h-3.5" />
                                     </button>
-                                    <button className="flex items-center gap-2 px-5 py-3 bg-white border border-gray-200 text-gray-900 rounded-xl hover:bg-gray-50 transition-all font-bold text-xs shadow-sm">
-                                        Supprimer compte <ArrowUpRight className="w-3.5 h-3.5 text-gray-400" />
+                                    <button 
+                                        onClick={() => { setShowProfileModal(false); handleDelete(selectedUser.id, selectedUser.name); }}
+                                        className="flex items-center gap-2 px-5 py-3 bg-white border border-gray-200 text-red-600 rounded-xl hover:bg-red-50 transition-all font-bold text-xs shadow-sm"
+                                    >
+                                        Supprimer compte <ArrowUpRight className="w-3.5 h-3.5" />
                                     </button>
                                 </div>
                                 
                                 {/* Floating Down Arrow from Screenshot */}
                                 <div className="absolute -bottom-6 left-1/2 -translate-x-1/2">
-                                    <button className="w-12 h-12 bg-white rounded-full shadow-xl border border-gray-100 flex items-center justify-center text-gray-400 hover:text-gray-900 transition-all group">
+                                    <button onClick={() => setShowProfileModal(false)} className="w-12 h-12 bg-white rounded-full shadow-xl border border-gray-100 flex items-center justify-center text-gray-400 hover:text-gray-900 transition-all group">
                                         <ChevronDown className="w-6 h-6 group-hover:translate-y-0.5 transition-transform" />
                                     </button>
                                 </div>

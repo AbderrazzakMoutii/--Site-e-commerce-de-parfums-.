@@ -28,7 +28,39 @@ class AdminController extends Controller
     public function users()
     {
         return response()->json([
-            'users' => User::withCount('orders')->latest()->get(),
+            'users' => User::withCount('orders')
+                ->with(['orders' => function($q) {
+                    $q->latest()->take(5);
+                }])
+                ->latest()
+                ->get(),
+        ]);
+    }
+
+    public function toggleBan(Request $request, User $user)
+    {
+        if ($user->is_admin) {
+            return response()->json(['message' => 'Impossible de bannir un administrateur.'], 422);
+        }
+
+        $user->is_banned = !$user->is_banned;
+        $user->ban_reason = $user->is_banned ? ($request->reason ?? 'Non spécifiée') : null;
+        $user->banned_at = $user->is_banned ? now() : null;
+        $user->save();
+
+        $status = $user->is_banned ? 'banni' : 'débanni';
+        return response()->json(['message' => "Utilisateur $status avec succès.", 'user' => $user]);
+    }
+
+    public function resetPassword(User $user)
+    {
+        $newPassword = Str::random(10);
+        $user->password = bcrypt($newPassword);
+        $user->save();
+
+        return response()->json([
+            'message' => 'Mot de passe réinitialisé.',
+            'new_password' => $newPassword // In production, send via email
         ]);
     }
 
