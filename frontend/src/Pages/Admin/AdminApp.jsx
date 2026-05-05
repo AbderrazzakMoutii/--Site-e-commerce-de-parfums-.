@@ -1685,24 +1685,6 @@ function Users() {
                                     >
                                         Modifier Statut <ArrowUpRight className="w-3.5 h-3.5" />
                                     </button>
-                                    <button 
-                                        onClick={() => { setShowProfileModal(false); setShowRoleModal(true); }}
-                                        className="flex items-center gap-2 px-5 py-3 bg-white border border-gray-200 text-gray-900 rounded-xl hover:bg-gray-50 transition-all font-bold text-xs shadow-sm"
-                                    >
-                                        Changer rôle <ArrowUpRight className="w-3.5 h-3.5" />
-                                    </button>
-                                    <button 
-                                        onClick={() => handleResetPassword(selectedUser)}
-                                        className="flex items-center gap-2 px-5 py-3 bg-white border border-gray-200 text-gray-900 rounded-xl hover:bg-gray-50 transition-all font-bold text-xs shadow-sm"
-                                    >
-                                        Réinit. mdp <ArrowUpRight className="w-3.5 h-3.5" />
-                                    </button>
-                                    <button 
-                                        onClick={() => { setShowProfileModal(false); handleDelete(selectedUser.id, selectedUser.name); }}
-                                        className="flex items-center gap-2 px-5 py-3 bg-white border border-gray-200 text-red-600 rounded-xl hover:bg-red-50 transition-all font-bold text-xs shadow-sm"
-                                    >
-                                        Supprimer compte <ArrowUpRight className="w-3.5 h-3.5" />
-                                    </button>
                                 </div>
                                 
                                 {/* Floating Down Arrow from Screenshot */}
