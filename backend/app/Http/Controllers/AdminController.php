@@ -101,6 +101,26 @@ class AdminController extends Controller
         return response()->json(['message' => 'Utilisateur supprimé avec succès.']);
     }
 
+    public function storeUser(Request $request)
+    {
+        $validated = $request->validate([
+            'name'     => 'required|string|max:255',
+            'email'    => 'required|email|unique:users,email',
+            'password' => 'required|string|min:8',
+            'is_admin' => 'required|boolean',
+            'status'   => 'required|in:active,inactive,banned',
+        ]);
+
+        $validated['password'] = bcrypt($validated['password']);
+
+        $user = User::create($validated);
+        
+        return response()->json([
+            'user' => User::withCount('orders')->find($user->id), 
+            'message' => 'Utilisateur créé avec succès.'
+        ]);
+    }
+
     public function updateUserRole(Request $request, User $user)
     {
         $validated = $request->validate([

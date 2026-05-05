@@ -54,6 +54,7 @@ Route::middleware(['auth:sanctum', 'admin.token'])->prefix('admin')->group(funct
 
     // Users
     Route::get('/users', [AdminController::class, 'users']);
+    Route::post('/users', [AdminController::class, 'storeUser']);
     Route::put('/users/{user}/role', [AdminController::class, 'updateUserRole']);
     Route::put('/users/{user}/ban', [AdminController::class, 'toggleBan']);
     Route::post('/users/{user}/status', [AdminController::class, 'updateStatus']);

@@ -1108,6 +1108,8 @@ function Users() {
     const [updating, setUpdating] = useState(false);
     const [tempRole, setTempRole] = useState(null);
     const [tempStatus, setTempStatus] = useState(null);
+    const [showCreateModal, setShowCreateModal] = useState(false);
+    const [newUser, setNewUser] = useState({ name: '', email: '', password: '', is_admin: 0, status: 'active' });
 
     useEffect(() => {
         axios.get(`${API}/users`).then(r => setUsers(r.data.users)).catch(console.error).finally(() => setLoading(false));
@@ -1135,6 +1137,22 @@ function Users() {
             setShowRoleModal(false);
         } catch (err) {
             Alert.error('Erreur lors de la mise à jour du rôle.');
+        } finally {
+            setUpdating(false);
+        }
+    };
+
+    const handleCreateUser = async (e) => {
+        e.preventDefault();
+        setUpdating(true);
+        try {
+            const r = await axios.post(`${API}/users`, newUser);
+            setUsers([r.data.user, ...users]);
+            setShowCreateModal(false);
+            setNewUser({ name: '', email: '', password: '', is_admin: 0, status: 'active' });
+            Alert.success(r.data.message);
+        } catch (err) {
+            Alert.error(err.response?.data?.message || 'Erreur lors de la création.');
         } finally {
             setUpdating(false);
         }
@@ -1210,7 +1228,10 @@ function Users() {
         <div className="p-4 sm:p-8 space-y-8">
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <h2 className="text-2xl font-bold text-gray-800">Gestion des utilisateurs</h2>
-                <button className="flex items-center gap-2 px-4 py-2.5 bg-black text-white text-xs font-bold uppercase tracking-widest rounded-xl hover:bg-gold-600 transition-all shadow-lg shadow-black/10">
+                <button 
+                    onClick={() => setShowCreateModal(true)}
+                    className="flex items-center gap-2 px-4 py-2.5 bg-black text-white text-xs font-bold uppercase tracking-widest rounded-xl hover:bg-gold-600 transition-all shadow-lg shadow-black/10"
+                >
                     + Nouvel utilisateur <ArrowUpRight className="w-4 h-4" />
                 </button>
             </div>
@@ -1699,6 +1720,106 @@ function Users() {
                             </div>
                         </div>
                     )}
+                </div>
+            )}
+
+            {/* Create User Modal */}
+            {showCreateModal && (
+                <div className="fixed inset-0 z-[140] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+                    <div className="bg-white w-full max-w-lg rounded-[40px] overflow-hidden shadow-2xl animate-in zoom-in-95 duration-300">
+                        <form onSubmit={handleCreateUser}>
+                            <div className="p-8">
+                                <div className="flex items-center justify-between mb-8">
+                                    <div className="flex items-center gap-4">
+                                        <div className="w-12 h-12 rounded-2xl bg-black flex items-center justify-center">
+                                            <UserPlus className="w-6 h-6 text-white" />
+                                        </div>
+                                        <div>
+                                            <h3 className="text-xl font-bold text-gray-900">Nouvel utilisateur</h3>
+                                            <p className="text-sm text-gray-500">Créer un compte manuellement</p>
+                                        </div>
+                                    </div>
+                                    <button type="button" onClick={() => setShowCreateModal(false)} className="p-2 hover:bg-gray-50 rounded-full transition-colors">
+                                        <X className="w-5 h-5 text-gray-400" />
+                                    </button>
+                                </div>
+
+                                <div className="space-y-4">
+                                    <div>
+                                        <label className="text-[10px] font-black uppercase tracking-widest text-gray-400 ml-1 mb-2 block">Nom complet</label>
+                                        <input 
+                                            required
+                                            type="text" 
+                                            placeholder="Ex: John Doe"
+                                            value={newUser.name}
+                                            onChange={e => setNewUser({...newUser, name: e.target.value})}
+                                            className="w-full px-5 py-4 bg-gray-50 border border-gray-100 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-black/5"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="text-[10px] font-black uppercase tracking-widest text-gray-400 ml-1 mb-2 block">Adresse Email</label>
+                                        <input 
+                                            required
+                                            type="email" 
+                                            placeholder="email@exemple.com"
+                                            value={newUser.email}
+                                            onChange={e => setNewUser({...newUser, email: e.target.value})}
+                                            className="w-full px-5 py-4 bg-gray-50 border border-gray-100 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-black/5"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="text-[10px] font-black uppercase tracking-widest text-gray-400 ml-1 mb-2 block">Mot de passe</label>
+                                        <input 
+                                            required
+                                            type="password" 
+                                            placeholder="••••••••"
+                                            value={newUser.password}
+                                            onChange={e => setNewUser({...newUser, password: e.target.value})}
+                                            className="w-full px-5 py-4 bg-gray-50 border border-gray-100 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-black/5"
+                                        />
+                                    </div>
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <label className="text-[10px] font-black uppercase tracking-widest text-gray-400 ml-1 mb-2 block">Rôle</label>
+                                            <select 
+                                                value={newUser.is_admin}
+                                                onChange={e => setNewUser({...newUser, is_admin: parseInt(e.target.value)})}
+                                                className="w-full px-5 py-4 bg-gray-50 border border-gray-100 rounded-2xl text-sm font-bold appearance-none focus:outline-none"
+                                            >
+                                                <option value={0}>Client</option>
+                                                <option value={1}>Admin</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label className="text-[10px] font-black uppercase tracking-widest text-gray-400 ml-1 mb-2 block">Statut initial</label>
+                                            <select 
+                                                value={newUser.status}
+                                                onChange={e => setNewUser({...newUser, status: e.target.value})}
+                                                className="w-full px-5 py-4 bg-gray-50 border border-gray-100 rounded-2xl text-sm font-bold appearance-none focus:outline-none"
+                                            >
+                                                <option value="active">Actif</option>
+                                                <option value="inactive">Inactif</option>
+                                                <option value="banned">Banni</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="p-8 bg-gray-50 border-t border-gray-100 flex gap-4">
+                                <button type="button" onClick={() => setShowCreateModal(false)} className="flex-1 py-4 bg-white border border-gray-200 text-gray-700 text-sm font-bold rounded-2xl hover:bg-gray-100 transition-all">
+                                    Annuler
+                                </button>
+                                <button 
+                                    type="submit"
+                                    disabled={updating}
+                                    className={`flex-1 py-4 text-sm font-bold rounded-2xl transition-all shadow-xl flex items-center justify-center gap-2 ${updating ? 'bg-gray-200 text-gray-400' : 'bg-black text-white hover:bg-gold-600'}`}
+                                >
+                                    {updating ? 'Création...' : 'Créer l\'utilisateur'}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
                 </div>
             )}
         </div>
