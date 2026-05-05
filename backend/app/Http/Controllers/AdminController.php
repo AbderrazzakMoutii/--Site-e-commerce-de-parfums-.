@@ -9,7 +9,6 @@ use App\Models\Order;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 
 class AdminController extends Controller
 {
@@ -40,7 +39,6 @@ class AdminController extends Controller
 
     public function toggleBan(Request $request, User $user)
     {
-        Log::info('ToggleBan called for user: ' . $user->id);
         if ($user->id === auth()->id()) {
             return response()->json(['message' => 'Action impossible sur votre propre compte.'], 403);
         }
@@ -57,7 +55,6 @@ class AdminController extends Controller
 
     public function updateStatus(Request $request, User $user)
     {
-        Log::info('UpdateStatus called', ['user_id' => $user->id, 'new_status' => $request->status]);
         $validated = $request->validate([
             'status' => 'required|in:active,inactive,banned',
         ]);
