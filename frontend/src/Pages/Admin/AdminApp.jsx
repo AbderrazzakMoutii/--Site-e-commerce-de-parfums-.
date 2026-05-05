@@ -1222,15 +1222,15 @@ function Users() {
             {/* List Table */}
             <div className="bg-white rounded-[32px] border border-gray-100 shadow-2xl shadow-gray-200/50 overflow-hidden">
                 <div className="overflow-x-auto">
-                    <table className="w-full text-sm text-left border-collapse">
+                    <table className="w-full text-sm text-left border-collapse table-auto">
                         <thead className="bg-gray-50/50 border-b border-gray-100 text-gray-400 text-[10px] font-bold uppercase tracking-[0.2em]">
                             <tr>
                                 <th className="pl-10 pr-6 py-8">Utilisateur</th>
-                                <th className="px-6 py-8 text-center">Rôle</th>
-                                <th className="px-6 py-8 text-center">Statut</th>
-                                <th className="px-6 py-8 text-center">Inscription</th>
-                                <th className="px-6 py-8 text-center">Commandes</th>
-                                <th className="pl-6 pr-10 py-8 text-right">Actions</th>
+                                <th className="px-4 py-8 text-center w-24">Rôle</th>
+                                <th className="px-4 py-8 text-center w-24">Statut</th>
+                                <th className="px-4 py-8 text-center w-32">Inscription</th>
+                                <th className="px-4 py-8 text-center w-24">Commandes</th>
+                                <th className="pl-6 pr-10 py-8 text-right w-64">Actions</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-gray-50">
@@ -1238,7 +1238,7 @@ function Users() {
                                 <tr key={u.id} className="hover:bg-gray-50/40 transition-colors group">
                                     <td className="pl-10 pr-6 py-6">
                                         <div className="flex items-center gap-4">
-                                            <div className={`w-12 h-12 rounded-2xl flex-shrink-0 flex items-center justify-center font-bold text-sm shadow-sm ${u.is_admin ? 'bg-purple-100 text-purple-600' : 'bg-blue-100 text-blue-600'}`}>
+                                            <div className={`w-12 h-12 rounded-2xl flex-shrink-0 flex items-center justify-center font-bold text-sm shadow-sm transition-transform group-hover:scale-110 duration-300 ${u.is_admin ? 'bg-purple-100 text-purple-600' : 'bg-blue-100 text-blue-600'}`}>
                                                 {u.name.split(' ').map(n => n[0]).join('')}
                                             </div>
                                             <div className="min-w-0">
@@ -1247,40 +1247,40 @@ function Users() {
                                             </div>
                                         </div>
                                     </td>
-                                    <td className="px-6 py-6 text-center">
-                                        <span className={`inline-flex px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-[0.1em] border ${u.is_admin ? 'bg-purple-50 text-purple-600 border-purple-100' : 'bg-blue-50 text-blue-600 border-blue-100'}`}>
+                                    <td className="px-4 py-6 text-center">
+                                        <span className={`inline-flex px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-[0.1em] border transition-all ${u.is_admin ? 'bg-purple-50 text-purple-600 border-purple-100 group-hover:bg-purple-600 group-hover:text-white' : 'bg-blue-50 text-blue-600 border-blue-100 group-hover:bg-blue-600 group-hover:text-white'}`}>
                                             {u.is_admin ? 'Admin' : 'Client'}
                                         </span>
                                     </td>
-                                    <td className="px-6 py-6 text-center">
-                                        <span className="inline-flex px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-[0.1em] bg-green-50 text-green-600 border border-green-100">
+                                    <td className="px-4 py-6 text-center">
+                                        <span className="inline-flex px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-[0.1em] bg-green-50 text-green-600 border border-green-100 group-hover:bg-green-600 group-hover:text-white transition-all">
                                             Actif
                                         </span>
                                     </td>
-                                    <td className="px-6 py-6 text-center text-gray-500 font-bold text-xs whitespace-nowrap">
+                                    <td className="px-4 py-6 text-center text-gray-500 font-bold text-[11px] whitespace-nowrap">
                                         {new Date(u.created_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })}
                                     </td>
-                                    <td className="px-6 py-6 text-center">
+                                    <td className="px-4 py-6 text-center">
                                         <span className="font-black text-gray-900 text-base">{u.orders_count || 0}</span>
                                     </td>
                                     <td className="pl-6 pr-10 py-6">
-                                        <div className="flex items-center justify-end gap-3">
+                                        <div className="flex items-center justify-end gap-2">
                                             <button 
                                                 onClick={() => { setSelectedUser(u); setShowProfileModal(true); }}
-                                                className="flex items-center gap-2 px-5 py-2.5 bg-white border border-gray-100 text-gray-600 rounded-xl hover:border-black hover:text-black transition-all font-bold text-[10px] uppercase tracking-widest shadow-sm whitespace-nowrap"
+                                                className="group/btn flex items-center gap-2 px-4 py-2.5 bg-white border border-gray-100 text-gray-600 rounded-xl hover:border-black hover:text-black transition-all font-bold text-[10px] uppercase tracking-widest shadow-sm whitespace-nowrap"
                                             >
-                                                Profil <ArrowUpRight className="w-3.5 h-3.5" />
+                                                Profil <ArrowUpRight className="w-3.5 h-3.5 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 transition-transform" />
                                             </button>
                                             <button 
                                                 onClick={() => { setSelectedUser(u); setTempRole(u.is_admin ? 'admin' : 'client'); setShowRoleModal(true); }}
-                                                className="flex items-center gap-2 px-5 py-2.5 bg-white border border-gray-100 text-gray-600 rounded-xl hover:border-black hover:text-black transition-all font-bold text-[10px] uppercase tracking-widest shadow-sm whitespace-nowrap"
+                                                className="group/btn flex items-center gap-2 px-4 py-2.5 bg-white border border-gray-100 text-gray-600 rounded-xl hover:border-black hover:text-black transition-all font-bold text-[10px] uppercase tracking-widest shadow-sm whitespace-nowrap"
                                             >
-                                                Rôle <ArrowUpRight className="w-3.5 h-3.5" />
+                                                Rôle <ArrowUpRight className="w-3.5 h-3.5 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 transition-transform" />
                                             </button>
                                             {!u.is_admin && (
                                                 <button 
                                                     onClick={() => handleDelete(u.id, u.name)}
-                                                    className="p-2.5 text-gray-300 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all ml-1"
+                                                    className="p-2.5 text-gray-300 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all"
                                                 >
                                                     <Trash2 className="w-4 h-4" />
                                                 </button>
