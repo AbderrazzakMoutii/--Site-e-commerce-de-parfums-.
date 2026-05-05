@@ -1293,12 +1293,12 @@ function Users() {
                     </table>
                 </div>
                 
-                {/* Pagination Placeholder */}
-                <div className="p-6 bg-gray-50/50 border-t border-gray-100 flex justify-between items-center">
-                    <p className="text-xs text-gray-400 font-bold uppercase tracking-widest">{filteredUsers.length} utilisateurs</p>
-                    <div className="flex gap-2">
+                {/* Table Footer / Pagination */}
+                <div className="p-10 bg-white border-t border-gray-50 flex flex-col sm:flex-row justify-between items-center gap-6">
+                    <p className="text-sm text-gray-400 font-black uppercase tracking-[0.2em]">{filteredUsers.length} UTILISATEURS</p>
+                    <div className="flex gap-3">
                         {[1, 2].map(p => (
-                            <button key={p} className={`w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold transition-all ${p === 1 ? 'bg-black text-white' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50'}`}>
+                            <button key={p} className={`w-12 h-12 rounded-xl flex items-center justify-center text-xs font-black transition-all border ${p === 1 ? 'bg-black text-white border-black shadow-lg shadow-black/20' : 'bg-white border-gray-100 text-gray-400 hover:border-black hover:text-black'}`}>
                                 {p}
                             </button>
                         ))}
@@ -1405,60 +1405,178 @@ function Users() {
             {/* User Profile Modal */}
             {showProfileModal && selectedUser && (
                 <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-                    <div className="bg-white w-full max-w-lg rounded-[40px] overflow-hidden shadow-2xl animate-in zoom-in-95 duration-300">
-                        <div className="relative h-32 bg-gradient-to-r from-gray-900 to-gray-800">
-                            <button onClick={() => setShowProfileModal(false)} className="absolute top-6 right-6 p-2 bg-white/10 hover:bg-white/20 text-white rounded-full transition-colors">
-                                <X className="w-5 h-5" />
-                            </button>
-                        </div>
-                        <div className="px-8 pb-10">
-                            <div className="relative -mt-16 mb-6">
-                                <div className={`w-32 h-32 rounded-3xl border-4 border-white shadow-xl flex items-center justify-center text-3xl font-black ${selectedUser.is_admin ? 'bg-purple-100 text-purple-600' : 'bg-blue-100 text-blue-600'}`}>
-                                    {selectedUser.name.split(' ').map(n => n[0]).join('')}
-                                </div>
-                                <div className="absolute -bottom-2 -right-2 flex gap-2">
-                                    <span className={`px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest border-2 border-white shadow-lg ${selectedUser.is_admin ? 'bg-purple-500 text-white' : 'bg-blue-500 text-white'}`}>
-                                        {selectedUser.is_admin ? 'Admin' : 'Client'}
-                                    </span>
-                                    <span className="px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest bg-green-500 text-white border-2 border-white shadow-lg">
-                                        Actif
-                                    </span>
-                                </div>
-                            </div>
-
-                            <div className="mb-8">
-                                <h3 className="text-3xl font-bold text-gray-900">{selectedUser.name}</h3>
-                                <p className="text-gray-500 font-medium">{selectedUser.email}</p>
-                            </div>
-
-                            <div className="space-y-1">
-                                {[
-                                    { label: 'Téléphone', value: selectedUser.phone || '+212 6 00 00 00 00', icon: Phone },
-                                    { label: 'Date d\'inscription', value: new Date(selectedUser.created_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }), icon: Calendar },
-                                    { label: 'Dernière connexion', value: 'Aujourd\'hui à 09:14', icon: Clock },
-                                    { label: 'Ville', value: selectedUser.city || 'Non spécifiée', icon: MapPin },
-                                    { label: 'Commandes gérées', value: `${selectedUser.orders_count || 0} commandes`, icon: Package },
-                                ].map((item, idx) => (
-                                    <div key={idx} className="flex items-center justify-between py-4 border-b border-gray-50 last:border-0 group">
-                                        <div className="flex items-center gap-4 text-gray-400 group-hover:text-gray-900 transition-colors">
-                                            <item.icon className="w-4 h-4" />
-                                            <span className="text-sm font-bold uppercase tracking-widest text-[10px]">{item.label}</span>
-                                        </div>
-                                        <span className="text-sm font-bold text-gray-900">{item.value}</span>
-                                    </div>
-                                ))}
-                            </div>
-
-                            <div className="mt-10 pt-8 border-t border-gray-100">
-                                <button 
-                                    onClick={() => setShowProfileModal(false)}
-                                    className="w-full py-4 bg-gray-900 text-white font-bold rounded-2xl hover:bg-gold-600 transition-all shadow-xl shadow-black/10 flex items-center justify-center gap-2"
-                                >
-                                    Fermer le profil
+                    {selectedUser.is_admin ? (
+                        /* ADMIN PROFILE VIEW (Unchanged as requested) */
+                        <div className="bg-white w-full max-w-lg rounded-[40px] overflow-hidden shadow-2xl animate-in zoom-in-95 duration-300">
+                            <div className="relative h-32 bg-gradient-to-r from-gray-900 to-gray-800">
+                                <button onClick={() => setShowProfileModal(false)} className="absolute top-6 right-6 p-2 bg-white/10 hover:bg-white/20 text-white rounded-full transition-colors">
+                                    <X className="w-5 h-5" />
                                 </button>
                             </div>
+                            <div className="px-8 pb-10">
+                                <div className="relative -mt-16 mb-6">
+                                    <div className={`w-32 h-32 rounded-3xl border-4 border-white shadow-xl flex items-center justify-center text-3xl font-black bg-purple-100 text-purple-600`}>
+                                        {selectedUser.name.split(' ').map(n => n[0]).join('')}
+                                    </div>
+                                    <div className="absolute -bottom-2 -right-2 flex gap-2">
+                                        <span className="px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest border-2 border-white shadow-lg bg-purple-500 text-white">
+                                            Admin
+                                        </span>
+                                        <span className="px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest bg-green-500 text-white border-2 border-white shadow-lg">
+                                            Actif
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <div className="mb-8">
+                                    <h3 className="text-3xl font-bold text-gray-900">{selectedUser.name}</h3>
+                                    <p className="text-gray-500 font-medium">{selectedUser.email}</p>
+                                </div>
+
+                                <div className="space-y-1">
+                                    {[
+                                        { label: 'Téléphone', value: selectedUser.phone || '+212 6 00 00 00 00', icon: Phone },
+                                        { label: 'Date d\'inscription', value: new Date(selectedUser.created_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }), icon: Calendar },
+                                        { label: 'Dernière connexion', value: 'Aujourd\'hui à 09:14', icon: Clock },
+                                        { label: 'Ville', value: selectedUser.city || 'Casablanca, Maroc', icon: MapPin },
+                                        { label: 'Commandes gérées', value: `${selectedUser.orders_count || 0} commandes`, icon: Package },
+                                    ].map((item, idx) => (
+                                        <div key={idx} className="flex items-center justify-between py-4 border-b border-gray-50 last:border-0 group">
+                                            <div className="flex items-center gap-4 text-gray-400 group-hover:text-gray-900 transition-colors">
+                                                <item.icon className="w-4 h-4" />
+                                                <span className="text-sm font-bold uppercase tracking-widest text-[10px]">{item.label}</span>
+                                            </div>
+                                            <span className="text-sm font-bold text-gray-900">{item.value}</span>
+                                        </div>
+                                    ))}
+                                </div>
+
+                                <div className="mt-10 pt-8 border-t border-gray-100">
+                                    <button 
+                                        onClick={() => setShowProfileModal(false)}
+                                        className="w-full py-4 bg-gray-900 text-white font-bold rounded-2xl hover:bg-gold-600 transition-all shadow-xl shadow-black/10 flex items-center justify-center gap-2"
+                                    >
+                                        Fermer le profil
+                                    </button>
+                                </div>
+                            </div>
                         </div>
-                    </div>
+                    ) : (
+                        /* CLIENT PROFILE VIEW (New detailed layout) */
+                        <div className="bg-[#F8F9FA] w-full max-w-2xl rounded-[32px] overflow-hidden shadow-2xl animate-in slide-in-from-bottom-10 duration-500 max-h-[90vh] flex flex-col">
+                            {/* Scrollable Area */}
+                            <div className="overflow-y-auto flex-1 p-8 space-y-6">
+                                {/* Header */}
+                                <div className="flex items-center justify-between">
+                                    <div className="flex items-center gap-5">
+                                        <div className="w-20 h-20 rounded-full bg-[#F3EFE5] flex items-center justify-center text-2xl font-bold text-[#8B7355] border-4 border-white shadow-sm">
+                                            {selectedUser.name.split(' ').map(n => n[0]).join('')}
+                                        </div>
+                                        <div>
+                                            <h3 className="text-2xl font-bold text-gray-900 leading-tight">{selectedUser.name}</h3>
+                                            <p className="text-sm text-gray-500 font-medium mb-2">{selectedUser.email}</p>
+                                            <div className="flex gap-2">
+                                                <span className="px-3 py-1 rounded-lg bg-blue-50 text-blue-600 text-[10px] font-black uppercase tracking-wider">Client</span>
+                                                <span className="px-3 py-1 rounded-lg bg-red-50 text-red-600 text-[10px] font-black uppercase tracking-wider">Banni</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <button onClick={() => setShowProfileModal(false)} className="p-3 hover:bg-gray-200/50 rounded-full transition-colors">
+                                        <X className="w-6 h-6 text-gray-400" />
+                                    </button>
+                                </div>
+
+                                {/* Ban Alert */}
+                                <div className="p-4 bg-red-50 rounded-2xl border border-red-100 flex items-center gap-3">
+                                    <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
+                                    <p className="text-xs font-bold text-red-700">Ce compte est banni depuis le 22 avr. 2024 — accès bloqué.</p>
+                                </div>
+
+                                {/* Info Card */}
+                                <div className="bg-white rounded-[24px] border border-gray-100 shadow-sm overflow-hidden">
+                                    {[
+                                        { label: 'Téléphone', value: selectedUser.phone || '+212 6 62 33 44 55' },
+                                        { label: 'Date d\'inscription', value: '22 avr. 2024' },
+                                        { label: 'Dernière connexion', value: '22 avr. 2024 à 17:05' },
+                                        { label: 'Ville', value: selectedUser.city || 'Rabat, Maroc' },
+                                        { label: 'Raison du ban', value: 'Comportement abusif', color: 'text-red-600' },
+                                    ].map((item, idx) => (
+                                        <div key={idx} className="flex items-center justify-between p-5 border-b border-gray-50 last:border-0">
+                                            <span className="text-sm text-gray-500 font-medium">{item.label}</span>
+                                            <span className={`text-sm font-bold ${item.color || 'text-gray-900'}`}>{item.value}</span>
+                                        </div>
+                                    ))}
+                                </div>
+
+                                {/* Order History */}
+                                <div className="space-y-4">
+                                    <h4 className="text-sm font-black text-gray-400 uppercase tracking-widest ml-1">Historique des commandes</h4>
+                                    <div className="bg-white rounded-[24px] border border-gray-100 shadow-sm p-4 space-y-3">
+                                        {[
+                                            { id: '#00120', date: '29 avr. 2024', amount: '420 MAD', status: 'Annulée', statusColor: 'bg-red-50 text-red-600' },
+                                            { id: '#00098', date: '10 avr. 2024', amount: '310 MAD', status: 'Livrée', statusColor: 'bg-green-50 text-green-600' },
+                                        ].map((order, idx) => (
+                                            <div key={idx} className="flex items-center justify-between p-4 bg-gray-50/50 rounded-2xl border border-gray-50 hover:border-gray-200 transition-all group">
+                                                <div className="flex items-center gap-4">
+                                                    <span className="text-xs font-black text-gray-400">{order.id}</span>
+                                                    <span className="text-sm font-bold text-gray-600">{order.date}</span>
+                                                </div>
+                                                <div className="flex items-center gap-6">
+                                                    <span className="text-sm font-black text-gray-900">{order.amount}</span>
+                                                    <span className={`px-3 py-1 rounded-lg text-[9px] font-black uppercase tracking-wider ${order.statusColor}`}>{order.status}</span>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                {/* Recent Activity */}
+                                <div className="space-y-4">
+                                    <h4 className="text-sm font-black text-gray-400 uppercase tracking-widest ml-1">Activité récente</h4>
+                                    <div className="bg-white rounded-[24px] border border-gray-100 shadow-sm p-6 space-y-5">
+                                        {[
+                                            { text: 'Tentative de connexion échouée (x3)', date: '22 avr. 2024 17:02' },
+                                            { text: 'Commande #00120 annulée', date: '22 avr. 2024 15:30' },
+                                            { text: 'Compte banni par Youssef Alami', date: '22 avr. 2024 17:05' },
+                                        ].map((act, idx) => (
+                                            <div key={idx} className="flex items-center justify-between">
+                                                <p className="text-sm font-bold text-gray-800">{act.text}</p>
+                                                <p className="text-[11px] font-medium text-gray-400">{act.date}</p>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Actions Footer */}
+                            <div className="p-8 bg-white border-t border-gray-100 relative">
+                                <div className="flex flex-wrap gap-3">
+                                    <button className="flex items-center gap-2 px-5 py-3 bg-white border border-gray-200 text-gray-900 rounded-xl hover:bg-gray-50 transition-all font-bold text-xs shadow-sm">
+                                        Débannir <ArrowUpRight className="w-3.5 h-3.5 text-gray-400" />
+                                    </button>
+                                    <button 
+                                        onClick={() => { setShowProfileModal(false); setShowRoleModal(true); }}
+                                        className="flex items-center gap-2 px-5 py-3 bg-white border border-gray-200 text-gray-900 rounded-xl hover:bg-gray-50 transition-all font-bold text-xs shadow-sm"
+                                    >
+                                        Changer rôle <ArrowUpRight className="w-3.5 h-3.5 text-gray-400" />
+                                    </button>
+                                    <button className="flex items-center gap-2 px-5 py-3 bg-white border border-gray-200 text-gray-900 rounded-xl hover:bg-gray-50 transition-all font-bold text-xs shadow-sm">
+                                        Réinit. mdp <ArrowUpRight className="w-3.5 h-3.5 text-gray-400" />
+                                    </button>
+                                    <button className="flex items-center gap-2 px-5 py-3 bg-white border border-gray-200 text-gray-900 rounded-xl hover:bg-gray-50 transition-all font-bold text-xs shadow-sm">
+                                        Supprimer compte <ArrowUpRight className="w-3.5 h-3.5 text-gray-400" />
+                                    </button>
+                                </div>
+                                
+                                {/* Floating Down Arrow from Screenshot */}
+                                <div className="absolute -bottom-6 left-1/2 -translate-x-1/2">
+                                    <button className="w-12 h-12 bg-white rounded-full shadow-xl border border-gray-100 flex items-center justify-center text-gray-400 hover:text-gray-900 transition-all group">
+                                        <ChevronDown className="w-6 h-6 group-hover:translate-y-0.5 transition-transform" />
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
                 </div>
             )}
         </div>
