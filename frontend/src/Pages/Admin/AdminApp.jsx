@@ -7,7 +7,7 @@ import {
     LayoutDashboard, ShoppingBag, Layers, Package, Users as UsersIcon, 
     LogOut, Edit2, Trash2, ChevronDown, Plus, X, Menu,
     ArrowUpRight, Eye, FileText, CheckCircle, Truck, Calendar, Search, Filter, Clock, DollarSign,
-    Phone, MapPin, User
+    Phone, MapPin, User, UserPlus
 } from 'lucide-react';
 import { AdminStatsSkeleton, AdminTableSkeleton } from '../../Components/Skeleton';
 
