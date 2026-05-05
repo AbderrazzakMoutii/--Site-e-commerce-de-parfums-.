@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Routes, Route, Link, useNavigate, useLocation } from 'react-router-dom';
 import axios from 'axios';
 import { useAuth } from '../../contexts/AuthContext';
@@ -252,8 +252,6 @@ function Products() {
             console.error('Submission error:', err);
             const msg = err.response?.data?.message || 'Une erreur est survenue lors de l\'enregistrement.';
             Alert.error(msg);
-        } finally {
-            setFetching(false);
         } finally {
             setFetching(false);
         }
