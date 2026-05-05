@@ -1361,7 +1361,7 @@ function Users() {
 
             {/* Role Modification Modal */}
             {showRoleModal && selectedUser && (
-                <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+                <div className="fixed inset-0 z-[130] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
                     <div className="bg-white w-full max-w-lg rounded-[32px] overflow-hidden shadow-2xl animate-in slide-in-from-bottom-8 duration-500">
                         <div className="p-8 border-b border-gray-100 flex justify-between items-center">
                             <div>
@@ -1457,7 +1457,7 @@ function Users() {
 
             {/* User Status Modal */}
             {showStatusModal && selectedUser && (
-                <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+                <div className="fixed inset-0 z-[130] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
                     <div className="bg-white w-full max-w-lg rounded-[40px] overflow-hidden shadow-2xl animate-in zoom-in-95 duration-300">
                         <div className="p-8">
                             <div className="flex items-center justify-between mb-8">
