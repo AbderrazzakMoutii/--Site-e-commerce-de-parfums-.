@@ -1094,6 +1094,7 @@ function Orders() {
 
 // ─── Users ────────────────────────────────────────────────────
 function Users() {
+    const { user } = useAuth();
     const [users, setUsers] = useState([]);
     const [loading, setLoading] = useState(true);
     const [search, setSearch] = useState('');
