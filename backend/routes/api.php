@@ -56,7 +56,7 @@ Route::middleware(['auth:sanctum', 'admin.token'])->prefix('admin')->group(funct
     Route::get('/users', [AdminController::class, 'users']);
     Route::put('/users/{user}/role', [AdminController::class, 'updateUserRole']);
     Route::put('/users/{user}/ban', [AdminController::class, 'toggleBan']);
-    Route::put('/users/{user}/status', [AdminController::class, 'updateStatus']);
+    Route::post('/users/{user}/status', [AdminController::class, 'updateStatus']);
     Route::post('/users/{user}/reset-password', [AdminController::class, 'resetPassword']);
     Route::delete('/users/{user}', [AdminController::class, 'deleteUser']);
 });

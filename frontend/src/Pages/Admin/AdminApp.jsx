@@ -1144,13 +1144,13 @@ function Users() {
         if (!selectedUser) return;
         setUpdating(true);
         try {
-            const r = await axios.put(`${API}/users/${selectedUser.id}/status`, { status: tempStatus });
+            const r = await axios.post(`${API}/users/${selectedUser.id}/status`, { status: tempStatus });
             setUsers(users.map(u => u.id === selectedUser.id ? r.data.user : u));
             setSelectedUser(r.data.user);
-            Alert.success('Statut mis à jour avec succès.');
+            Alert.success(r.data.message || 'Statut mis à jour avec succès.');
             setShowStatusModal(false);
         } catch (err) {
-            Alert.error('Erreur lors de la mise à jour du statut.');
+            Alert.error(err.response?.data?.message || 'Erreur lors de la mise à jour du statut.');
         } finally {
             setUpdating(false);
         }
