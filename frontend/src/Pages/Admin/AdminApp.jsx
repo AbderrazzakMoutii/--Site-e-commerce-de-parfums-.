@@ -3,8 +3,8 @@ import { Routes, Route, Link, useNavigate, useLocation } from 'react-router-dom'
 import axios from 'axios';
 import { useAuth } from '../../contexts/AuthContext';
 import Alert from '../../utils/Alert';
-import { 
-    LayoutDashboard, ShoppingBag, Layers, Package, Users as UsersIcon, 
+import {
+    LayoutDashboard, ShoppingBag, Layers, Package, Users as UsersIcon,
     LogOut, Edit2, Trash2, ChevronDown, Plus, X, Menu,
     ArrowUpRight, Eye, FileText, CheckCircle, Truck, Calendar, Search, Filter, Clock, DollarSign,
     Phone, MapPin, User, UserPlus
@@ -28,7 +28,7 @@ function Sidebar({ onLogout, isOpen, setIsOpen }) {
         <>
             {/* Mobile Overlay */}
             <div className={`fixed inset-0 bg-black/60 z-40 lg:hidden transition-opacity duration-300 ${isOpen ? 'opacity-100 visible' : 'opacity-0 invisible'}`} onClick={() => setIsOpen(false)}></div>
-            
+
             {/* Sidebar */}
             <aside className={`fixed inset-y-0 left-0 z-50 w-72 bg-gray-900 text-white flex flex-col transform transition-transform duration-300 lg:relative lg:translate-x-0 ${isOpen ? 'translate-x-0' : '-translate-x-full'}`}>
                 <div className="p-6 border-b border-gray-800 flex items-center justify-between">
@@ -39,7 +39,7 @@ function Sidebar({ onLogout, isOpen, setIsOpen }) {
                         <X className="w-6 h-6" />
                     </button>
                 </div>
-                
+
                 <nav className="flex-1 p-4 space-y-2 overflow-y-auto">
                     {links.map(l => (
                         <Link
@@ -81,68 +81,44 @@ function Dashboard() {
 
     if (!stats) return (
         <div className="p-8">
-            <h2 className="text-2xl font-bold mb-8 text-gray-800 tracking-tight">Tableau de bord</h2>
+            <h2 className="text-2xl font-bold mb-8 text-gray-800">Tableau de bord</h2>
             <AdminStatsSkeleton />
             <AdminTableSkeleton cols={4} rows={5} />
         </div>
     );
 
     const cards = [
-        { label: 'Ventes Totales', value: Number(stats.total_revenue).toLocaleString(), color: 'from-amber-500 to-yellow-600', icon: DollarSign, suffix: ' DH' },
-        { label: 'Commandes', value: stats.total_orders, color: 'from-purple-600 to-indigo-600', icon: Package },
-        { label: 'Clients Actifs', value: stats.total_users, color: 'from-emerald-500 to-teal-600', icon: UsersIcon },
-        { label: 'Produits', value: stats.total_products, color: 'from-blue-600 to-cyan-600', icon: ShoppingBag },
+        { label: 'Produits', value: stats.total_products, color: 'text-blue-600', bgColor: 'bg-blue-50', icon: ShoppingBag },
+        { label: 'Commandes', value: stats.total_orders, color: 'text-purple-600', bgColor: 'bg-purple-50', icon: Package },
+        { label: 'En attente', value: stats.pending_orders, color: 'text-yellow-600', bgColor: 'bg-yellow-50', icon: Clock },
+        { label: 'Utilisateurs', value: stats.total_users, color: 'text-orange-600', bgColor: 'bg-orange-50', icon: UsersIcon },
+        { label: 'Revenus (DH)', value: Number(stats.total_revenue).toLocaleString(), color: 'text-green-600', bgColor: 'bg-green-50', icon: DollarSign },
     ];
 
     return (
-        <div className="p-4 sm:p-8 space-y-10">
-            {/* Header section */}
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                <div>
-                    <h2 className="text-3xl font-black text-gray-900 tracking-tight">Bonjour, {user?.name.split(' ')[0]} 👋</h2>
-                    <p className="text-gray-500 font-medium mt-1">Voici ce qui se passe sur Moutii Parfums aujourd'hui.</p>
-                </div>
-                <div className="flex items-center gap-3 bg-white p-2 rounded-2xl border border-gray-100 shadow-sm">
-                    <div className="w-10 h-10 bg-black rounded-xl flex items-center justify-center text-white font-bold">
-                        {new Date().toLocaleDateString('fr-FR', { day: 'numeric' })}
-                    </div>
-                    <div className="pr-4">
-                        <p className="text-[10px] font-black uppercase tracking-widest text-gray-400 leading-none">Aujourd'hui</p>
-                        <p className="text-sm font-bold text-gray-900 capitalize">{new Date().toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}</p>
-                    </div>
-                </div>
-            </div>
+        <div className="p-4 sm:p-8">
+            <h2 className="text-2xl font-bold mb-8 text-gray-800">Tableau de bord</h2>
 
             {/* Low Stock Alerts */}
             {stats.low_stock_products?.length > 0 && (
-                <div className="animate-in fade-in slide-in-from-top-4 duration-700">
-                    <div className="flex items-center justify-between mb-4 px-1">
-                        <h3 className="text-xs font-black text-red-500 uppercase tracking-[0.2em] flex items-center gap-2">
-                            <span className="relative flex h-2 w-2">
-                                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-                                <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
-                            </span>
-                            Alertes Stock Faible
-                        </h3>
-                        <Link to="/admin/products" className="text-[10px] font-black uppercase tracking-widest text-gray-400 hover:text-black transition-colors">Gérer le stock →</Link>
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div className="mb-10 space-y-3">
+                    <h3 className="text-xs font-bold text-red-500 uppercase tracking-[0.2em] mb-4 flex items-center gap-2">
+                        <div className="w-2 h-2 bg-red-500 rounded-full animate-ping"></div>
+                        Alertes Stock Faible ({stats.low_stock_products.length})
+                    </h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         {stats.low_stock_products.map(p => (
-                            <div key={p.id} className="bg-white border border-red-100 rounded-[24px] p-4 flex items-center justify-between group hover:border-red-500 transition-all duration-300 shadow-sm hover:shadow-red-500/5">
+                            <div key={p.id} className="bg-red-50 border border-red-100 rounded-2xl p-4 flex items-center justify-between group hover:bg-red-100 transition-colors">
                                 <div className="flex items-center gap-4">
-                                    <div className="w-14 h-14 bg-gray-50 rounded-2xl overflow-hidden shadow-inner">
-                                        <img src={p.image} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" alt="" />
+                                    <div className="w-12 h-12 bg-white rounded-xl overflow-hidden shadow-sm">
+                                        <img src={p.image} className="w-full h-full object-cover" alt="" />
                                     </div>
                                     <div>
                                         <p className="font-bold text-gray-900 text-sm">{p.name}</p>
-                                        <div className="flex items-center gap-2 mt-1">
-                                            <span className="px-2 py-0.5 bg-red-50 text-red-600 rounded-lg text-[10px] font-black uppercase tracking-widest border border-red-100">
-                                                {p.stock} RESTANTS
-                                            </span>
-                                        </div>
+                                        <p className="text-xs text-red-600 font-medium">Seulement {p.stock} unités restantes</p>
                                     </div>
                                 </div>
-                                <Link to="/admin/products" className="w-10 h-10 bg-gray-50 text-gray-400 hover:bg-black hover:text-white rounded-xl flex items-center justify-center transition-all">
+                                <Link to="/admin/products" className="bg-white text-red-600 p-2 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity shadow-sm">
                                     <Edit2 className="w-4 h-4" />
                                 </Link>
                             </div>
@@ -151,88 +127,47 @@ function Dashboard() {
                 </div>
             )}
 
-            {/* Stats Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-10">
                 {cards.map(c => (
-                    <div key={c.label} className="group relative bg-white rounded-[32px] p-8 border border-gray-100 shadow-sm hover:shadow-2xl hover:-translate-y-1 transition-all duration-500 overflow-hidden">
-                        <div className={`absolute top-0 right-0 w-32 h-32 bg-gradient-to-br ${c.color} opacity-[0.03] rounded-bl-[100px] transition-all duration-500 group-hover:scale-150`}></div>
-                        
-                        <div className="flex items-center justify-between mb-8">
-                            <div className={`w-14 h-14 bg-gradient-to-br ${c.color} rounded-2xl flex items-center justify-center shadow-lg shadow-black/5`}>
-                                <c.icon className="w-6 h-6 text-white" />
+                    <div key={c.label} className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 hover:shadow-md transition-shadow">
+                        <div className="flex items-center justify-between mb-4">
+                            <div className={`${c.bgColor} ${c.color} p-3 rounded-xl`}>
+                                <c.icon className="w-6 h-6" />
                             </div>
-                            <div className="flex flex-col items-end">
-                                <span className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mb-1">{c.label}</span>
-                                <div className="h-1 w-8 bg-gray-100 rounded-full overflow-hidden">
-                                    <div className={`h-full bg-gradient-to-r ${c.color} w-2/3`}></div>
-                                </div>
-                            </div>
+                            <span className={`${c.bgColor} ${c.color} text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider`}>{c.label}</span>
                         </div>
-                        
-                        <div className="flex items-baseline gap-1">
-                            <h4 className="text-4xl font-black text-gray-900 tracking-tight">{c.value}</h4>
-                            {c.suffix && <span className="text-sm font-bold text-gray-400">{c.suffix}</span>}
-                        </div>
+                        <p className="text-2xl sm:text-3xl font-bold text-gray-800">{c.value}</p>
                     </div>
                 ))}
             </div>
-
-            {/* Recent Orders Table */}
-            <div className="bg-white rounded-[40px] shadow-sm border border-gray-100 p-8 sm:p-10">
-                <div className="flex items-center justify-between mb-10">
-                    <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 bg-black rounded-2xl flex items-center justify-center">
-                            <Package className="w-6 h-6 text-white" />
-                        </div>
-                        <div>
-                            <h3 className="text-xl font-bold text-gray-900">Dernières commandes</h3>
-                            <p className="text-sm text-gray-400">Suivi en temps réel de vos ventes</p>
-                        </div>
-                    </div>
-                    <Link to="/admin/orders" className="px-6 py-3 bg-gray-50 text-gray-900 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-black hover:text-white transition-all shadow-sm">
-                        Voir tout →
-                    </Link>
-                </div>
-
-                <div className="overflow-x-auto">
-                    <table className="w-full text-left">
+            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 overflow-hidden">
+                <h3 className="font-bold text-gray-700 mb-6 uppercase tracking-widest text-xs">Dernières commandes</h3>
+                <div className="overflow-x-auto -mx-6 px-6">
+                    <table className="w-full text-sm min-w-[600px]">
                         <thead>
-                            <tr className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-400 border-b border-gray-100">
-                                <th className="pb-6 px-4"># ID</th>
-                                <th className="pb-6 px-4">Client</th>
-                                <th className="pb-6 px-4">Montant</th>
-                                <th className="pb-6 px-4">Date</th>
-                                <th className="pb-6 px-4 text-right">Statut</th>
+                            <tr className="text-left text-gray-400 border-b border-gray-100">
+                                <th className="pb-4">#ID</th>
+                                <th className="pb-4">Client</th>
+                                <th className="pb-4">Montant</th>
+                                <th className="pb-4">Statut</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-gray-50">
+                        <tbody>
                             {stats.recent_orders?.map(o => (
-                                <tr key={o.id} className="group hover:bg-gray-50/50 transition-colors">
-                                    <td className="py-6 px-4 font-black text-gray-400 text-xs tracking-tighter">#{o.id}</td>
-                                    <td className="py-6 px-4">
-                                        <div className="flex items-center gap-3">
-                                            <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-[10px] font-bold text-gray-600">
-                                                {o.customer_name?.charAt(0)}
-                                            </div>
-                                            <span className="font-bold text-gray-900 text-sm">{o.customer_name}</span>
-                                        </div>
-                                    </td>
-                                    <td className="py-6 px-4">
-                                        <span className="font-black text-gray-900 text-base">{o.total_amount} <span className="text-[10px] text-gray-400">DH</span></span>
-                                    </td>
-                                    <td className="py-6 px-4">
-                                        <span className="text-xs font-bold text-gray-400">Aujourd'hui</span>
-                                    </td>
-                                    <td className="py-6 px-4 text-right">
-                                        <span className={`inline-flex px-4 py-1.5 rounded-full text-[9px] font-black uppercase tracking-widest border-2 border-white shadow-sm text-white ${
-                                            o.status === 'pending' ? 'bg-amber-400' :
-                                            o.status === 'delivered' ? 'bg-emerald-500' :
-                                            o.status === 'cancelled' ? 'bg-red-500' :
-                                            'bg-indigo-500'
-                                        }`}>
-                                            {o.status === 'pending' ? 'Attente' :
-                                             o.status === 'delivered' ? 'Livrée' :
-                                             o.status === 'cancelled' ? 'Annulée' : 'Traitement'}
+                                <tr key={o.id} className="border-b border-gray-50 hover:bg-gray-50">
+                                    <td className="py-4 text-gray-400">#{o.id}</td>
+                                    <td className="py-4 font-medium">{o.customer_name}</td>
+                                    <td className="py-4 font-bold">{o.total_amount} DH</td>
+                                    <td className="py-4">
+                                        <span className={`px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${o.status === 'pending' ? 'bg-yellow-100 text-yellow-700' :
+                                            o.status === 'delivered' ? 'bg-green-100 text-green-700' :
+                                                'bg-gray-100 text-gray-600'
+                                            }`}>
+                                            {o.status === 'pending' ? 'En attente' :
+                                                o.status === 'delivered' ? 'Livrée' :
+                                                    o.status === 'processing' ? 'Préparation' :
+                                                        o.status === 'shipped' ? 'Expédiée' :
+                                                            o.status === 'cancelled' ? 'Annulée' : o.status}
                                         </span>
                                     </td>
                                 </tr>
@@ -899,16 +834,16 @@ function Orders() {
             <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex flex-col md:flex-row gap-4 items-center">
                 <div className="relative flex-grow w-full">
                     <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                    <input 
-                        type="text" 
-                        placeholder="Chercher par client, ID..." 
+                    <input
+                        type="text"
+                        placeholder="Chercher par client, ID..."
                         value={search}
                         onChange={e => setSearch(e.target.value)}
                         className="w-full pl-12 pr-4 py-3 bg-gray-50 border border-gray-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-gold-500/20 transition-all"
                     />
                 </div>
                 <div className="flex gap-4 w-full md:w-auto">
-                    <select 
+                    <select
                         value={filterStatus}
                         onChange={e => setFilterStatus(e.target.value)}
                         className="flex-1 md:w-48 px-4 py-3 bg-gray-50 border border-gray-100 rounded-xl text-sm font-bold uppercase tracking-widest text-gray-600 focus:outline-none"
@@ -959,13 +894,13 @@ function Orders() {
                                     </td>
                                     <td className="px-6 py-5">
                                         <div className="flex items-center justify-end gap-2">
-                                            <button 
+                                            <button
                                                 onClick={() => setSelectedOrder(o)}
                                                 className="flex items-center gap-2 px-3 py-2 bg-gray-50 hover:bg-black hover:text-white text-gray-600 rounded-xl transition-all font-bold text-xs"
                                             >
                                                 Détails <ArrowUpRight className="w-3.5 h-3.5" />
                                             </button>
-                                            <button 
+                                            <button
                                                 onClick={() => { setStatusModalOrder(o); setTempStatus(o.status); }}
                                                 className="flex items-center gap-2 px-3 py-2 bg-gray-50 hover:bg-gold-600 hover:text-white text-gray-600 rounded-xl transition-all font-bold text-xs"
                                             >
@@ -999,7 +934,7 @@ function Orders() {
                                 <X className="w-5 h-5" />
                             </button>
                         </div>
-                        
+
                         <div className="flex-1 overflow-y-auto p-6 space-y-8 no-scrollbar">
                             {/* Customer Info */}
                             <div className="bg-gray-50 rounded-2xl p-6 border border-gray-100 flex items-center gap-6">
@@ -1030,7 +965,7 @@ function Orders() {
                                         </div>
                                     </div>
                                 </div>
-                                
+
                                 <div className="space-y-4">
                                     <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest border-l-2 border-green-500 pl-3">Suivi de la commande</p>
                                     <div className="relative pl-6 space-y-6 before:absolute before:left-[5px] before:top-2 before:bottom-2 before:w-[2px] before:bg-gray-100">
@@ -1088,7 +1023,7 @@ function Orders() {
                             <button onClick={() => { setStatusModalOrder(selectedOrder); setTempStatus(selectedOrder.status); }} className="flex-1 flex items-center justify-center gap-2 py-3.5 bg-black text-white text-[10px] font-bold uppercase tracking-[0.2em] rounded-xl hover:bg-gold-600 transition-all">
                                 Changer statut <ArrowUpRight className="w-4 h-4" />
                             </button>
-                            <button 
+                            <button
                                 onClick={() => handlePrint(selectedOrder)}
                                 className="flex-1 flex items-center justify-center gap-2 py-3.5 bg-white border border-gray-200 text-gray-600 text-[10px] font-bold uppercase tracking-[0.2em] rounded-xl hover:bg-gray-50 transition-all"
                             >
@@ -1115,7 +1050,7 @@ function Orders() {
                                 <X className="w-5 h-5 text-gray-400" />
                             </button>
                         </div>
-                        
+
                         <div className="p-6 space-y-6">
                             <div className="flex justify-between items-center p-4 bg-gray-50 rounded-2xl border border-gray-100">
                                 <span className="text-xs text-gray-500 font-bold uppercase tracking-widest">Statut actuel</span>
@@ -1128,7 +1063,7 @@ function Orders() {
                                 <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest ml-2">Choisir le nouveau statut</p>
                                 <div className="grid grid-cols-2 gap-3">
                                     {Object.keys(statusLabels).map(s => (
-                                        <button 
+                                        <button
                                             key={s}
                                             onClick={() => setTempStatus(s)}
                                             className={`p-4 rounded-2xl border-2 flex items-center gap-3 transition-all ${tempStatus === s ? 'bg-gold-50 border-gold-500' : 'bg-white border-gray-100 hover:border-gold-500/50 hover:bg-gold-50/10'}`}
@@ -1142,7 +1077,7 @@ function Orders() {
                         </div>
                         <div className="p-6 bg-gray-50 border-t border-gray-100 flex gap-3">
                             <button onClick={() => setStatusModalOrder(null)} className="flex-1 py-3.5 bg-white border border-gray-200 text-gray-600 text-xs font-bold rounded-xl hover:bg-gray-50 transition-all">Annuler</button>
-                            <button 
+                            <button
                                 onClick={() => updateStatus(statusModalOrder.id, tempStatus)}
                                 disabled={tempStatus === statusModalOrder.status}
                                 className={`flex-1 py-3.5 text-xs font-bold rounded-xl transition-all shadow-lg ${tempStatus === statusModalOrder.status ? 'bg-gray-300 text-gray-500 cursor-not-allowed' : 'bg-black text-white hover:bg-gold-600 shadow-black/10'}`}
@@ -1165,7 +1100,7 @@ function Users() {
     const [search, setSearch] = useState('');
     const [filterRole, setFilterRole] = useState('all');
     const [filterStatus, setFilterStatus] = useState('all');
-    
+
     // New states for modals
     const [selectedUser, setSelectedUser] = useState(null);
     const [showRoleModal, setShowRoleModal] = useState(false);
@@ -1302,7 +1237,7 @@ function Users() {
         <div className="p-4 sm:p-8 space-y-8">
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <h2 className="text-2xl font-bold text-gray-800">Gestion des utilisateurs</h2>
-                <button 
+                <button
                     onClick={() => setShowCreateModal(true)}
                     className="flex items-center gap-2 px-4 py-2.5 bg-black text-white text-xs font-bold uppercase tracking-widest rounded-xl hover:bg-gold-600 transition-all shadow-lg shadow-black/10"
                 >
@@ -1329,16 +1264,16 @@ function Users() {
             <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm space-y-4">
                 <div className="relative">
                     <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                    <input 
-                        type="text" 
-                        placeholder="Chercher par nom ou email..." 
+                    <input
+                        type="text"
+                        placeholder="Chercher par nom ou email..."
                         value={search}
                         onChange={e => setSearch(e.target.value)}
                         className="w-full pl-12 pr-4 py-3 bg-gray-50 border border-gray-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-gold-500/20 transition-all"
                     />
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <select 
+                    <select
                         value={filterRole}
                         onChange={e => setFilterRole(e.target.value)}
                         className="w-full px-4 py-3 bg-gray-50 border border-gray-100 rounded-xl text-sm font-bold uppercase tracking-widest text-gray-600 focus:outline-none"
@@ -1347,7 +1282,7 @@ function Users() {
                         <option value="admin">Administrateurs</option>
                         <option value="client">Clients</option>
                     </select>
-                    <select 
+                    <select
                         value={filterStatus}
                         onChange={e => setFilterStatus(e.target.value)}
                         className="w-full px-4 py-3 bg-gray-50 border border-gray-100 rounded-xl text-sm font-bold uppercase tracking-widest text-gray-600 focus:outline-none"
@@ -1394,13 +1329,12 @@ function Users() {
                                         </span>
                                     </td>
                                     <td className="px-4 py-6 text-center">
-                                        <button 
+                                        <button
                                             onClick={() => { setSelectedUser(u); setTempStatus(u.status || 'active'); setShowStatusModal(true); }}
-                                            className={`inline-flex px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-[0.1em] border transition-all hover:scale-110 active:scale-95 ${
-                                                u.status === 'banned' ? 'bg-red-50 text-red-600 border-red-100 hover:bg-red-600 hover:text-white' :
-                                                u.status === 'inactive' ? 'bg-gray-50 text-gray-400 border-gray-100 hover:bg-gray-400 hover:text-white' :
-                                                'bg-green-50 text-green-600 border-green-100 hover:bg-green-600 hover:text-white'
-                                            }`}
+                                            className={`inline-flex px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-[0.1em] border transition-all hover:scale-110 active:scale-95 ${u.status === 'banned' ? 'bg-red-50 text-red-600 border-red-100 hover:bg-red-600 hover:text-white' :
+                                                    u.status === 'inactive' ? 'bg-gray-50 text-gray-400 border-gray-100 hover:bg-gray-400 hover:text-white' :
+                                                        'bg-green-50 text-green-600 border-green-100 hover:bg-green-600 hover:text-white'
+                                                }`}
                                         >
                                             {(u.status || 'active') === 'active' ? 'Actif' : (u.status || 'inactive') === 'inactive' ? 'Inactif' : 'Banni'}
                                         </button>
@@ -1413,26 +1347,25 @@ function Users() {
                                     </td>
                                     <td className="pl-6 pr-10 py-6">
                                         <div className="flex items-center justify-end gap-2">
-                                            <button 
+                                            <button
                                                 onClick={() => { setSelectedUser(u); setShowProfileModal(true); }}
                                                 className="group/btn flex items-center gap-2 px-4 py-2.5 bg-white border border-gray-100 text-gray-600 rounded-xl hover:border-black hover:text-black transition-all font-bold text-[10px] uppercase tracking-widest shadow-sm whitespace-nowrap"
                                             >
                                                 Profil <ArrowUpRight className="w-3.5 h-3.5 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 transition-transform" />
                                             </button>
-                                            <button 
+                                            <button
                                                 onClick={() => { setSelectedUser(u); setTempRole(u.is_admin ? 'admin' : 'client'); setShowRoleModal(true); }}
                                                 className="group/btn flex items-center gap-2 px-4 py-2.5 bg-white border border-gray-100 text-gray-600 rounded-xl hover:border-black hover:text-black transition-all font-bold text-[10px] uppercase tracking-widest shadow-sm whitespace-nowrap"
                                             >
                                                 Rôle <ArrowUpRight className="w-3.5 h-3.5 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 transition-transform" />
                                             </button>
-                                            <button 
+                                            <button
                                                 onClick={() => handleDelete(u.id, u.name)}
                                                 disabled={u.id === user?.id}
-                                                className={`p-2.5 transition-all rounded-xl ${
-                                                    u.id === user?.id 
-                                                    ? 'text-gray-100 cursor-not-allowed opacity-20' 
-                                                    : 'text-gray-300 hover:text-red-500 hover:bg-red-50'
-                                                }`}
+                                                className={`p-2.5 transition-all rounded-xl ${u.id === user?.id
+                                                        ? 'text-gray-100 cursor-not-allowed opacity-20'
+                                                        : 'text-gray-300 hover:text-red-500 hover:bg-red-50'
+                                                    }`}
                                             >
                                                 <Trash2 className="w-4 h-4" />
                                             </button>
@@ -1443,7 +1376,7 @@ function Users() {
                         </tbody>
                     </table>
                 </div>
-                
+
                 {/* Table Footer / Pagination */}
                 <div className="p-10 bg-white border-t border-gray-50 flex flex-col sm:flex-row justify-between items-center gap-6">
                     <p className="text-sm text-gray-400 font-black uppercase tracking-[0.2em]">{filteredUsers.length} UTILISATEURS</p>
@@ -1487,9 +1420,9 @@ function Users() {
 
                             <div className="space-y-4">
                                 <p className="text-xs font-bold text-gray-400 uppercase tracking-widest ml-1">Choisir le nouveau rôle</p>
-                                
+
                                 {/* Admin Option */}
-                                <button 
+                                <button
                                     onClick={() => setTempRole('admin')}
                                     className={`w-full p-6 rounded-[24px] border-2 text-left transition-all relative group ${tempRole === 'admin' ? 'bg-purple-50 border-purple-500 shadow-lg shadow-purple-500/10' : 'bg-white border-gray-100 hover:border-purple-200'}`}
                                 >
@@ -1511,7 +1444,7 @@ function Users() {
                                 </button>
 
                                 {/* Client Option */}
-                                <button 
+                                <button
                                     onClick={() => setTempRole('client')}
                                     className={`w-full p-6 rounded-[24px] border-2 text-left transition-all relative group ${tempRole === 'client' ? 'bg-blue-50 border-blue-500 shadow-lg shadow-blue-500/10' : 'bg-white border-gray-100 hover:border-blue-200'}`}
                                 >
@@ -1535,13 +1468,13 @@ function Users() {
                         </div>
 
                         <div className="p-8 bg-gray-50 border-t border-gray-100 flex gap-4">
-                            <button 
-                                onClick={() => setShowRoleModal(false)} 
+                            <button
+                                onClick={() => setShowRoleModal(false)}
                                 className="flex-1 py-4 bg-white border border-gray-200 text-gray-700 text-sm font-bold rounded-2xl hover:bg-gray-100 transition-all"
                             >
                                 Annuler
                             </button>
-                            <button 
+                            <button
                                 onClick={handleRoleUpdate}
                                 disabled={updating || (tempRole === (selectedUser.is_admin ? 'admin' : 'client'))}
                                 className={`flex-1 py-4 text-sm font-bold rounded-2xl transition-all shadow-xl flex items-center justify-center gap-2 ${updating || (tempRole === (selectedUser.is_admin ? 'admin' : 'client')) ? 'bg-gray-200 text-gray-400 cursor-not-allowed' : 'bg-black text-white hover:bg-gold-600'}`}
@@ -1579,7 +1512,7 @@ function Users() {
                                     { id: 'inactive', label: 'Inactif', desc: 'Compte temporairement suspendu ou inactif.', color: 'gray' },
                                     { id: 'banned', label: 'Banni', desc: 'Accès totalement bloqué. Impossible de se reconnecter.', color: 'red' },
                                 ].map(option => (
-                                    <button 
+                                    <button
                                         key={option.id}
                                         onClick={() => setTempStatus(option.id)}
                                         className={`w-full p-5 rounded-[24px] border-2 text-left transition-all relative group ${tempStatus === option.id ? `border-${option.color}-500 bg-${option.color}-50` : 'border-gray-100 bg-white hover:border-gray-200'}`}
@@ -1600,7 +1533,7 @@ function Users() {
                             <button onClick={() => setShowStatusModal(false)} className="flex-1 py-4 bg-white border border-gray-200 text-gray-700 text-sm font-bold rounded-2xl hover:bg-gray-100 transition-all">
                                 Annuler
                             </button>
-                            <button 
+                            <button
                                 onClick={handleStatusUpdate}
                                 disabled={updating || tempStatus === selectedUser.status}
                                 className={`flex-1 py-4 text-sm font-bold rounded-2xl transition-all shadow-xl flex items-center justify-center gap-2 ${updating || tempStatus === selectedUser.status ? 'bg-gray-200 text-gray-400 cursor-not-allowed' : 'bg-black text-white hover:bg-gold-600'}`}
@@ -1632,10 +1565,9 @@ function Users() {
                                         <span className="px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest border-2 border-white shadow-lg bg-purple-500 text-white">
                                             Admin
                                         </span>
-                                        <span className={`px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest border-2 border-white shadow-lg text-white ${
-                                            selectedUser.status === 'banned' ? 'bg-red-500' :
-                                            selectedUser.status === 'inactive' ? 'bg-gray-400' : 'bg-green-500'
-                                        }`}>
+                                        <span className={`px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest border-2 border-white shadow-lg text-white ${selectedUser.status === 'banned' ? 'bg-red-500' :
+                                                selectedUser.status === 'inactive' ? 'bg-gray-400' : 'bg-green-500'
+                                            }`}>
                                             {selectedUser.status === 'active' ? 'Actif' : selectedUser.status === 'inactive' ? 'Inactif' : 'Banni'}
                                         </span>
                                     </div>
@@ -1665,7 +1597,7 @@ function Users() {
                                 </div>
 
                                 <div className="mt-10 pt-8 border-t border-gray-100">
-                                    <button 
+                                    <button
                                         onClick={() => setShowProfileModal(false)}
                                         className="w-full py-4 bg-gray-900 text-white font-bold rounded-2xl hover:bg-gold-600 transition-all shadow-xl shadow-black/10 flex items-center justify-center gap-2"
                                     >
@@ -1746,10 +1678,9 @@ function Users() {
                                                     </div>
                                                     <div className="flex items-center gap-6">
                                                         <span className="text-sm font-black text-gray-900">{order.total_amount} MAD</span>
-                                                        <span className={`px-3 py-1 rounded-lg text-[9px] font-black uppercase tracking-wider ${
-                                                            order.status === 'cancelled' ? 'bg-red-50 text-red-600' : 
-                                                            order.status === 'delivered' ? 'bg-green-50 text-green-600' : 'bg-blue-50 text-blue-600'
-                                                        }`}>{order.status === 'cancelled' ? 'Annulée' : order.status === 'delivered' ? 'Livrée' : 'En cours'}</span>
+                                                        <span className={`px-3 py-1 rounded-lg text-[9px] font-black uppercase tracking-wider ${order.status === 'cancelled' ? 'bg-red-50 text-red-600' :
+                                                                order.status === 'delivered' ? 'bg-green-50 text-green-600' : 'bg-blue-50 text-blue-600'
+                                                            }`}>{order.status === 'cancelled' ? 'Annulée' : order.status === 'delivered' ? 'Livrée' : 'En cours'}</span>
                                                     </div>
                                                 </div>
                                             ))
@@ -1780,14 +1711,14 @@ function Users() {
                             {/* Actions Footer */}
                             <div className="p-8 bg-white border-t border-gray-100 relative">
                                 <div className="flex flex-wrap gap-3">
-                                    <button 
+                                    <button
                                         onClick={() => { setTempStatus(selectedUser.status || 'active'); setShowStatusModal(true); }}
                                         className={`flex items-center gap-2 px-5 py-3 border rounded-xl transition-all font-bold text-xs shadow-sm bg-white border-gray-200 text-gray-900 hover:bg-gray-50`}
                                     >
                                         Modifier Statut <ArrowUpRight className="w-3.5 h-3.5" />
                                     </button>
                                 </div>
-                                
+
                                 {/* Floating Down Arrow from Screenshot */}
                                 <div className="absolute -bottom-6 left-1/2 -translate-x-1/2">
                                     <button onClick={() => setShowProfileModal(false)} className="w-12 h-12 bg-white rounded-full shadow-xl border border-gray-100 flex items-center justify-center text-gray-400 hover:text-gray-900 transition-all group">
@@ -1824,43 +1755,43 @@ function Users() {
                                 <div className="space-y-4">
                                     <div>
                                         <label className="text-[10px] font-black uppercase tracking-widest text-gray-400 ml-1 mb-2 block">Nom complet</label>
-                                        <input 
+                                        <input
                                             required
-                                            type="text" 
+                                            type="text"
                                             placeholder="Ex: John Doe"
                                             value={newUser.name}
-                                            onChange={e => setNewUser({...newUser, name: e.target.value})}
+                                            onChange={e => setNewUser({ ...newUser, name: e.target.value })}
                                             className="w-full px-5 py-4 bg-gray-50 border border-gray-100 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-black/5"
                                         />
                                     </div>
                                     <div>
                                         <label className="text-[10px] font-black uppercase tracking-widest text-gray-400 ml-1 mb-2 block">Adresse Email</label>
-                                        <input 
+                                        <input
                                             required
-                                            type="email" 
+                                            type="email"
                                             placeholder="email@exemple.com"
                                             value={newUser.email}
-                                            onChange={e => setNewUser({...newUser, email: e.target.value})}
+                                            onChange={e => setNewUser({ ...newUser, email: e.target.value })}
                                             className="w-full px-5 py-4 bg-gray-50 border border-gray-100 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-black/5"
                                         />
                                     </div>
                                     <div>
                                         <label className="text-[10px] font-black uppercase tracking-widest text-gray-400 ml-1 mb-2 block">Mot de passe</label>
-                                        <input 
+                                        <input
                                             required
-                                            type="password" 
+                                            type="password"
                                             placeholder="••••••••"
                                             value={newUser.password}
-                                            onChange={e => setNewUser({...newUser, password: e.target.value})}
+                                            onChange={e => setNewUser({ ...newUser, password: e.target.value })}
                                             className="w-full px-5 py-4 bg-gray-50 border border-gray-100 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-black/5"
                                         />
                                     </div>
                                     <div className="grid grid-cols-2 gap-4">
                                         <div>
                                             <label className="text-[10px] font-black uppercase tracking-widest text-gray-400 ml-1 mb-2 block">Rôle</label>
-                                            <select 
+                                            <select
                                                 value={newUser.is_admin}
-                                                onChange={e => setNewUser({...newUser, is_admin: parseInt(e.target.value)})}
+                                                onChange={e => setNewUser({ ...newUser, is_admin: parseInt(e.target.value) })}
                                                 className="w-full px-5 py-4 bg-gray-50 border border-gray-100 rounded-2xl text-sm font-bold appearance-none focus:outline-none"
                                             >
                                                 <option value={0}>Client</option>
@@ -1869,9 +1800,9 @@ function Users() {
                                         </div>
                                         <div>
                                             <label className="text-[10px] font-black uppercase tracking-widest text-gray-400 ml-1 mb-2 block">Statut initial</label>
-                                            <select 
+                                            <select
                                                 value={newUser.status}
-                                                onChange={e => setNewUser({...newUser, status: e.target.value})}
+                                                onChange={e => setNewUser({ ...newUser, status: e.target.value })}
                                                 className="w-full px-5 py-4 bg-gray-50 border border-gray-100 rounded-2xl text-sm font-bold appearance-none focus:outline-none"
                                             >
                                                 <option value="active">Actif</option>
@@ -1887,7 +1818,7 @@ function Users() {
                                 <button type="button" onClick={() => setShowCreateModal(false)} className="flex-1 py-4 bg-white border border-gray-200 text-gray-700 text-sm font-bold rounded-2xl hover:bg-gray-100 transition-all">
                                     Annuler
                                 </button>
-                                <button 
+                                <button
                                     type="submit"
                                     disabled={updating}
                                     className={`flex-1 py-4 text-sm font-bold rounded-2xl transition-all shadow-xl flex items-center justify-center gap-2 ${updating ? 'bg-gray-200 text-gray-400' : 'bg-black text-white hover:bg-gold-600'}`}
@@ -1912,7 +1843,7 @@ export default function AdminApp() {
     return (
         <div className="flex min-h-screen bg-gray-50">
             <Sidebar onLogout={() => { logout(); navigate('/login'); }} isOpen={isSidebarOpen} setIsOpen={setIsSidebarOpen} />
-            
+
             <main className="flex-1 min-w-0 overflow-y-auto relative">
                 {/* Mobile Header */}
                 <header className="lg:hidden bg-white border-b border-gray-200 p-4 flex items-center justify-between sticky top-0 z-30">
