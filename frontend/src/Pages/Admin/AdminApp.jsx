@@ -1152,7 +1152,15 @@ function Users() {
             setNewUser({ name: '', email: '', password: '', is_admin: 0, status: 'active' });
             Alert.success(r.data.message);
         } catch (err) {
-            Alert.error(err.response?.data?.message || 'Erreur lors de la création.');
+            const msg = err.response?.data?.message || '';
+            if (msg.includes('validation.unique')) {
+                Alert.error('Cette adresse email est déjà utilisée par un autre compte.');
+            } else if (err.response?.data?.errors) {
+                const firstError = Object.values(err.response.data.errors)[0][0];
+                Alert.error(firstError);
+            } else {
+                Alert.error(msg || 'Erreur lors de la création.');
+            }
         } finally {
             setUpdating(false);
         }
