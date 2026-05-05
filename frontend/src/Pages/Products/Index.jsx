@@ -90,7 +90,7 @@ export default function Index() {
                                 <Link to={`/products/${product.slug}`} className="block relative overflow-hidden bg-gray-50 aspect-[4/5] rounded-xl mb-6">
                                     <img
                                         loading="lazy"
-                                        src={product.image}
+                                        src={`${product.image}?width=400&quality=60`}
                                         alt={product.name}
                                         className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000"
                                     />

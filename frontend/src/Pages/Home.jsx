@@ -27,7 +27,7 @@ export default function Home() {
             <section className="relative min-h-[600px] md:h-[calc(100vh-80px)] flex items-center justify-start overflow-hidden">
                 <div className="absolute inset-0 z-0">
                     <img
-                        src="/images/hero.png"
+                        src="/images/hero.webp"
                         alt="Luxury Perfume"
                         className="w-full h-full object-cover object-[70%_center] md:object-center"
                     />
@@ -145,7 +145,7 @@ export default function Home() {
                                     <Link to={`/products/${product.slug}`} className="block relative overflow-hidden bg-gray-50 aspect-[4/5] rounded-xl mb-6">
                                         <img
                                             loading="lazy"
-                                            src={product.image}
+                                            src={`${product.image}?width=400&quality=60`}
                                             alt={product.name}
                                             className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
                                         />
@@ -180,7 +180,7 @@ export default function Home() {
             <section className="py-20 sm:py-32 bg-black text-white relative overflow-hidden">
                 <div className="absolute top-0 right-0 w-full lg:w-1/2 h-full opacity-10 lg:opacity-20 pointer-events-none">
                     <div className="absolute inset-0 bg-gradient-to-t lg:bg-gradient-to-l from-black via-transparent to-black z-10"></div>
-                    <img loading="lazy" src="/founder_portrait.png" alt="Founder Background" className="w-full h-full object-cover grayscale" />
+                    <img loading="lazy" src="/founder_portrait.webp" alt="Founder Background" className="w-full h-full object-cover grayscale" />
                 </div>
 
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20">
@@ -223,7 +223,7 @@ export default function Home() {
                         <div className="relative group mt-12 lg:mt-0">
                             <div className="absolute -inset-4 bg-gold-600/20 rounded-[40px] blur-2xl group-hover:bg-gold-600/30 transition-all duration-1000 opacity-50 lg:opacity-100"></div>
                             <div className="relative aspect-[4/5] max-w-md mx-auto rounded-[32px] overflow-hidden border border-white/10 shadow-2xl">
-                                <img loading="lazy" src="/founder_portrait.png" alt="MOUTII Founder" className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-1000" />
+                                <img loading="lazy" src="/founder_portrait.webp" alt="MOUTII Founder" className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-1000" />
                                 <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-60"></div>
                             </div>
                         </div>
