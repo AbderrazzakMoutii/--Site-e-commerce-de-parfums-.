@@ -118,7 +118,7 @@ function Dashboard() {
                                         <p className="text-xs text-red-600 font-medium">Seulement {p.stock} unités restantes</p>
                                     </div>
                                 </div>
-                                <Link to="/admin/products" className="bg-white text-red-600 p-2 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity shadow-sm">
+                                <Link to="/admin/products" className="bg-white text-red-600 p-2 rounded-lg opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity shadow-sm">
                                     <Edit2 className="w-4 h-4" />
                                 </Link>
                             </div>
@@ -328,7 +328,7 @@ function Products() {
                                         )}
                                         {/* Overlay on hover */}
                                         {imagePreview && (
-                                            <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                            <div className="absolute inset-0 bg-black/40 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-none md:pointer-events-auto">
                                                 <span className="bg-white/90 text-gray-900 text-xs font-bold px-4 py-2 rounded-full">Changer l'image</span>
                                             </div>
                                         )}
