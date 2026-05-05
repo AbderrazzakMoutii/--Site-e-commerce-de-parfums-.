@@ -145,7 +145,9 @@ export default function Home() {
                                     <Link to={`/products/${product.slug}`} className="block relative overflow-hidden bg-gray-50 aspect-[4/5] rounded-xl mb-6">
                                         <img
                                             loading="lazy"
-                                            src={`${product.image}?width=400&quality=60`}
+                                            src={`${product.image}?width=400&quality=50`}
+                                            srcSet={`${product.image}?width=300&quality=50 300w, ${product.image}?width=600&quality=50 600w`}
+                                            sizes="(max-width: 640px) 50vw, 300px"
                                             alt={product.name}
                                             className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
                                         />

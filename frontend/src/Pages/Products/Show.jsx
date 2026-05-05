@@ -99,7 +99,9 @@ export default function Show() {
                     <div className="bg-gray-50 aspect-square overflow-hidden group">
                         <img
                             loading="lazy"
-                            src={`${product.image}?width=800&quality=70`}
+                            src={`${product.image}?width=800&quality=60`}
+                            srcSet={`${product.image}?width=400&quality=50 400w, ${product.image}?width=800&quality=50 800w, ${product.image}?width=1200&quality=50 1200w`}
+                            sizes="(max-width: 768px) 100vw, 50vw"
                             alt={product.name}
                             className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105"
                         />
@@ -196,7 +198,13 @@ export default function Show() {
                             {relatedProducts.map((p) => (
                                 <Link key={p.id} to={`/products/${p.slug}`} className="group block bg-white p-4 shadow-sm hover:shadow-md transition-shadow">
                                     <div className="aspect-square mb-4 overflow-hidden">
-                                        <img loading="lazy" src={`${p.image}?width=300&quality=60`} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                                        <img 
+                                            loading="lazy" 
+                                            src={`${p.image}?width=300&quality=50`} 
+                                            srcSet={`${p.image}?width=300&quality=50 300w, ${p.image}?width=600&quality=50 600w`}
+                                            sizes="(max-width: 640px) 100vw, 25vw"
+                                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" 
+                                        />
                                     </div>
                                     <div className="text-center">
                                         <h3 className="text-xs font-bold uppercase tracking-widest mb-1">{p.name}</h3>
