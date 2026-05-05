@@ -1220,67 +1220,67 @@ function Users() {
             </div>
 
             {/* List Table */}
-            <div className="bg-white rounded-3xl border border-gray-100 shadow-xl overflow-hidden">
+            <div className="bg-white rounded-[32px] border border-gray-100 shadow-2xl shadow-gray-200/50 overflow-hidden">
                 <div className="overflow-x-auto">
-                    <table className="w-full text-sm text-left min-w-[900px]">
+                    <table className="w-full text-sm text-left border-collapse">
                         <thead className="bg-gray-50/50 border-b border-gray-100 text-gray-400 text-[10px] font-bold uppercase tracking-[0.2em]">
                             <tr>
-                                <th className="px-8 py-6">Utilisateur</th>
-                                <th className="px-6 py-6">Rôle</th>
-                                <th className="px-6 py-6">Statut</th>
-                                <th className="px-6 py-6">Inscription</th>
-                                <th className="px-6 py-6 text-center">Commandes</th>
-                                <th className="px-8 py-6 text-right">Actions</th>
+                                <th className="pl-10 pr-6 py-8">Utilisateur</th>
+                                <th className="px-6 py-8 text-center">Rôle</th>
+                                <th className="px-6 py-8 text-center">Statut</th>
+                                <th className="px-6 py-8 text-center">Inscription</th>
+                                <th className="px-6 py-8 text-center">Commandes</th>
+                                <th className="pl-6 pr-10 py-8 text-right">Actions</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-gray-50">
                             {filteredUsers.map(u => (
-                                <tr key={u.id} className="hover:bg-gray-50/50 transition-colors group">
-                                    <td className="px-8 py-6">
+                                <tr key={u.id} className="hover:bg-gray-50/40 transition-colors group">
+                                    <td className="pl-10 pr-6 py-6">
                                         <div className="flex items-center gap-4">
-                                            <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-xs shadow-inner ${u.is_admin ? 'bg-purple-100 text-purple-600' : 'bg-blue-100 text-blue-600'}`}>
+                                            <div className={`w-12 h-12 rounded-2xl flex-shrink-0 flex items-center justify-center font-bold text-sm shadow-sm ${u.is_admin ? 'bg-purple-100 text-purple-600' : 'bg-blue-100 text-blue-600'}`}>
                                                 {u.name.split(' ').map(n => n[0]).join('')}
                                             </div>
-                                            <div>
-                                                <p className="font-bold text-gray-900 group-hover:text-gold-600 transition-colors">{u.name}</p>
-                                                <p className="text-xs text-gray-500">{u.email}</p>
+                                            <div className="min-w-0">
+                                                <p className="font-bold text-gray-900 group-hover:text-gold-600 transition-colors truncate text-base">{u.name}</p>
+                                                <p className="text-xs text-gray-400 truncate">{u.email}</p>
                                             </div>
                                         </div>
                                     </td>
-                                    <td className="px-6 py-6">
-                                        <span className={`px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-[0.1em] ${u.is_admin ? 'bg-purple-50 text-purple-600 border border-purple-100' : 'bg-blue-50 text-blue-600 border border-blue-100'}`}>
+                                    <td className="px-6 py-6 text-center">
+                                        <span className={`inline-flex px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-[0.1em] border ${u.is_admin ? 'bg-purple-50 text-purple-600 border-purple-100' : 'bg-blue-50 text-blue-600 border-blue-100'}`}>
                                             {u.is_admin ? 'Admin' : 'Client'}
                                         </span>
                                     </td>
-                                    <td className="px-6 py-6">
-                                        <span className="px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-[0.1em] bg-green-50 text-green-600 border border-green-100">
+                                    <td className="px-6 py-6 text-center">
+                                        <span className="inline-flex px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-[0.1em] bg-green-50 text-green-600 border border-green-100">
                                             Actif
                                         </span>
                                     </td>
-                                    <td className="px-6 py-6 text-gray-500 font-medium">
+                                    <td className="px-6 py-6 text-center text-gray-500 font-bold text-xs whitespace-nowrap">
                                         {new Date(u.created_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })}
                                     </td>
                                     <td className="px-6 py-6 text-center">
-                                        <span className="font-black text-gray-900">{u.orders_count || 0}</span>
+                                        <span className="font-black text-gray-900 text-base">{u.orders_count || 0}</span>
                                     </td>
-                                    <td className="px-8 py-6">
-                                        <div className="flex items-center justify-end gap-2">
+                                    <td className="pl-6 pr-10 py-6">
+                                        <div className="flex items-center justify-end gap-3">
                                             <button 
                                                 onClick={() => { setSelectedUser(u); setShowProfileModal(true); }}
-                                                className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-100 text-gray-600 rounded-xl hover:border-black hover:text-black transition-all font-bold text-[10px] uppercase tracking-widest shadow-sm"
+                                                className="flex items-center gap-2 px-5 py-2.5 bg-white border border-gray-100 text-gray-600 rounded-xl hover:border-black hover:text-black transition-all font-bold text-[10px] uppercase tracking-widest shadow-sm whitespace-nowrap"
                                             >
                                                 Profil <ArrowUpRight className="w-3.5 h-3.5" />
                                             </button>
                                             <button 
                                                 onClick={() => { setSelectedUser(u); setTempRole(u.is_admin ? 'admin' : 'client'); setShowRoleModal(true); }}
-                                                className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-100 text-gray-600 rounded-xl hover:border-black hover:text-black transition-all font-bold text-[10px] uppercase tracking-widest shadow-sm"
+                                                className="flex items-center gap-2 px-5 py-2.5 bg-white border border-gray-100 text-gray-600 rounded-xl hover:border-black hover:text-black transition-all font-bold text-[10px] uppercase tracking-widest shadow-sm whitespace-nowrap"
                                             >
                                                 Rôle <ArrowUpRight className="w-3.5 h-3.5" />
                                             </button>
                                             {!u.is_admin && (
                                                 <button 
                                                     onClick={() => handleDelete(u.id, u.name)}
-                                                    className="p-2 text-gray-400 hover:text-red-500 transition-colors ml-2"
+                                                    className="p-2.5 text-gray-300 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all ml-1"
                                                 >
                                                     <Trash2 className="w-4 h-4" />
                                                 </button>
