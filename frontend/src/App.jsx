@@ -2,8 +2,10 @@ import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 
-// Lazy loading components
-const Home = lazy(() => import('./Pages/Home'));
+// Eager load Home for better LCP
+import Home from './Pages/Home';
+
+// Lazy loading other components
 const Checkout = lazy(() => import('./Pages/Checkout'));
 const ShopIndex = lazy(() => import('./Pages/Products/Index'));
 const ProductShow = lazy(() => import('./Pages/Products/Show'));
