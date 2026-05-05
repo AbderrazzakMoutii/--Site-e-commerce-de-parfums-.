@@ -47,6 +47,18 @@ class AuthController extends Controller
             ]);
         }
 
+        if ($user->status === 'banned') {
+            throw ValidationException::withMessages([
+                'email' => ['Votre compte a été banni. Veuillez contacter l\'administration.'],
+            ]);
+        }
+
+        if ($user->status === 'inactive') {
+            throw ValidationException::withMessages([
+                'email' => ['Votre compte est actuellement inactif. Veuillez contacter l\'administration.'],
+            ]);
+        }
+
         // Revoke old tokens and create a fresh one
         $user->tokens()->delete();
         $token = $user->createToken('auth_token')->plainTextToken;
