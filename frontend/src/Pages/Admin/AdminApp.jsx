@@ -1104,8 +1104,10 @@ function Users() {
     const [selectedUser, setSelectedUser] = useState(null);
     const [showRoleModal, setShowRoleModal] = useState(false);
     const [showProfileModal, setShowProfileModal] = useState(false);
+    const [showStatusModal, setShowStatusModal] = useState(false);
     const [updating, setUpdating] = useState(false);
     const [tempRole, setTempRole] = useState(null);
+    const [tempStatus, setTempStatus] = useState(null);
 
     useEffect(() => {
         axios.get(`${API}/users`).then(r => setUsers(r.data.users)).catch(console.error).finally(() => setLoading(false));
@@ -1133,6 +1135,21 @@ function Users() {
             setShowRoleModal(false);
         } catch (err) {
             Alert.error('Erreur lors de la mise à jour du rôle.');
+        } finally {
+            setUpdating(false);
+        }
+    };
+
+    const handleStatusUpdate = async () => {
+        if (!selectedUser) return;
+        setUpdating(true);
+        try {
+            const r = await axios.put(`${API}/users/${selectedUser.id}/status`, { status: tempStatus });
+            setUsers(users.map(u => u.id === selectedUser.id ? r.data.user : u));
+            Alert.success('Statut mis à jour avec succès.');
+            setShowStatusModal(false);
+        } catch (err) {
+            Alert.error('Erreur lors de la mise à jour du statut.');
         } finally {
             setUpdating(false);
         }
@@ -1281,13 +1298,16 @@ function Users() {
                                         </span>
                                     </td>
                                     <td className="px-4 py-6 text-center">
-                                        <span className={`inline-flex px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-[0.1em] border transition-all ${
-                                            u.status === 'banned' ? 'bg-red-50 text-red-600 border-red-100 group-hover:bg-red-600 group-hover:text-white' :
-                                            u.status === 'inactive' ? 'bg-gray-50 text-gray-400 border-gray-100 group-hover:bg-gray-400 group-hover:text-white' :
-                                            'bg-green-50 text-green-600 border-green-100 group-hover:bg-green-600 group-hover:text-white'
-                                        }`}>
-                                            {u.status === 'active' ? 'Actif' : u.status === 'inactive' ? 'Inactif' : 'Banni'}
-                                        </span>
+                                        <button 
+                                            onClick={() => { setSelectedUser(u); setTempStatus(u.status || 'active'); setShowStatusModal(true); }}
+                                            className={`inline-flex px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-[0.1em] border transition-all hover:scale-110 active:scale-95 ${
+                                                u.status === 'banned' ? 'bg-red-50 text-red-600 border-red-100 hover:bg-red-600 hover:text-white' :
+                                                u.status === 'inactive' ? 'bg-gray-50 text-gray-400 border-gray-100 hover:bg-gray-400 hover:text-white' :
+                                                'bg-green-50 text-green-600 border-green-100 hover:bg-green-600 hover:text-white'
+                                            }`}
+                                        >
+                                            {(u.status || 'active') === 'active' ? 'Actif' : (u.status || 'inactive') === 'inactive' ? 'Inactif' : 'Banni'}
+                                        </button>
                                     </td>
                                     <td className="px-4 py-6 text-center text-gray-500 font-bold text-[11px] whitespace-nowrap">
                                         {new Date(u.created_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })}
@@ -1428,6 +1448,65 @@ function Users() {
                                 className={`flex-1 py-4 text-sm font-bold rounded-2xl transition-all shadow-xl flex items-center justify-center gap-2 ${updating || (tempRole === (selectedUser.is_admin ? 'admin' : 'client')) ? 'bg-gray-200 text-gray-400 cursor-not-allowed' : 'bg-black text-white hover:bg-gold-600'}`}
                             >
                                 {updating ? 'Mise à jour...' : <>Confirmer <ArrowUpRight className="w-4 h-4" /></>}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* User Status Modal */}
+            {showStatusModal && selectedUser && (
+                <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+                    <div className="bg-white w-full max-w-lg rounded-[40px] overflow-hidden shadow-2xl animate-in zoom-in-95 duration-300">
+                        <div className="p-8">
+                            <div className="flex items-center justify-between mb-8">
+                                <div className="flex items-center gap-4">
+                                    <div className="w-12 h-12 rounded-2xl bg-gray-50 flex items-center justify-center">
+                                        <Filter className="w-6 h-6 text-gray-900" />
+                                    </div>
+                                    <div>
+                                        <h3 className="text-xl font-bold text-gray-900">Modifier le statut</h3>
+                                        <p className="text-sm text-gray-500">{selectedUser.name}</p>
+                                    </div>
+                                </div>
+                                <button onClick={() => setShowStatusModal(false)} className="p-2 hover:bg-gray-50 rounded-full transition-colors">
+                                    <X className="w-5 h-5 text-gray-400" />
+                                </button>
+                            </div>
+
+                            <div className="space-y-3">
+                                {[
+                                    { id: 'active', label: 'Actif', desc: 'L\'utilisateur peut se connecter et commander normalement.', color: 'green' },
+                                    { id: 'inactive', label: 'Inactif', desc: 'Compte temporairement suspendu ou inactif.', color: 'gray' },
+                                    { id: 'banned', label: 'Banni', desc: 'Accès totalement bloqué. Impossible de se reconnecter.', color: 'red' },
+                                ].map(option => (
+                                    <button 
+                                        key={option.id}
+                                        onClick={() => setTempStatus(option.id)}
+                                        className={`w-full p-5 rounded-[24px] border-2 text-left transition-all relative group ${tempStatus === option.id ? `border-${option.color}-500 bg-${option.color}-50` : 'border-gray-100 bg-white hover:border-gray-200'}`}
+                                    >
+                                        <div className="flex justify-between items-center mb-1">
+                                            <span className={`font-bold ${tempStatus === option.id ? (option.id === 'active' ? 'text-green-700' : option.id === 'inactive' ? 'text-gray-700' : 'text-red-700') : 'text-gray-900'}`}>{option.label}</span>
+                                            {tempStatus === option.id && <CheckCircle className={`w-5 h-5 ${option.id === 'active' ? 'text-green-500' : option.id === 'inactive' ? 'text-gray-500' : 'text-red-500'}`} />}
+                                        </div>
+                                        <p className={`text-[11px] leading-relaxed ${tempStatus === option.id ? 'opacity-80' : 'text-gray-500'}`}>
+                                            {option.desc}
+                                        </p>
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+
+                        <div className="p-8 bg-gray-50 border-t border-gray-100 flex gap-4">
+                            <button onClick={() => setShowStatusModal(false)} className="flex-1 py-4 bg-white border border-gray-200 text-gray-700 text-sm font-bold rounded-2xl hover:bg-gray-100 transition-all">
+                                Annuler
+                            </button>
+                            <button 
+                                onClick={handleStatusUpdate}
+                                disabled={updating || tempStatus === selectedUser.status}
+                                className={`flex-1 py-4 text-sm font-bold rounded-2xl transition-all shadow-xl flex items-center justify-center gap-2 ${updating || tempStatus === selectedUser.status ? 'bg-gray-200 text-gray-400 cursor-not-allowed' : 'bg-black text-white hover:bg-gold-600'}`}
+                            >
+                                {updating ? 'Mise à jour...' : 'Enregistrer'}
                             </button>
                         </div>
                     </div>
