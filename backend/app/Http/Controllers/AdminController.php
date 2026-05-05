@@ -41,6 +41,17 @@ class AdminController extends Controller
         return response()->json(['message' => 'Utilisateur supprimé avec succès.']);
     }
 
+    public function updateUserRole(Request $request, User $user)
+    {
+        $validated = $request->validate([
+            'is_admin' => 'required|boolean',
+        ]);
+
+        $user->update($validated);
+
+        return response()->json(['message' => 'Rôle de l\'utilisateur mis à jour.']);
+    }
+
     public function products()
     {
         return response()->json([

@@ -6,7 +6,8 @@ import Alert from '../../utils/Alert';
 import { 
     LayoutDashboard, ShoppingBag, Layers, Package, Users as UsersIcon, 
     LogOut, Edit2, Trash2, ChevronDown, Plus, X, Menu,
-    ArrowUpRight, Eye, FileText, CheckCircle, Truck, Calendar, Search, Filter, Clock, DollarSign
+    ArrowUpRight, Eye, FileText, CheckCircle, Truck, Calendar, Search, Filter, Clock, DollarSign,
+    Phone, MapPin, User
 } from 'lucide-react';
 import { AdminStatsSkeleton, AdminTableSkeleton } from '../../Components/Skeleton';
 
@@ -1098,6 +1099,13 @@ function Users() {
     const [search, setSearch] = useState('');
     const [filterRole, setFilterRole] = useState('all');
     const [filterStatus, setFilterStatus] = useState('all');
+    
+    // New states for modals
+    const [selectedUser, setSelectedUser] = useState(null);
+    const [showRoleModal, setShowRoleModal] = useState(false);
+    const [showProfileModal, setShowProfileModal] = useState(false);
+    const [updating, setUpdating] = useState(false);
+    const [tempRole, setTempRole] = useState(null);
 
     useEffect(() => {
         axios.get(`${API}/users`).then(r => setUsers(r.data.users)).catch(console.error).finally(() => setLoading(false));
@@ -1112,6 +1120,21 @@ function Users() {
             Alert.success('Utilisateur supprimé.');
         } catch (err) {
             Alert.error('Erreur lors de la suppression.');
+        }
+    };
+
+    const handleRoleUpdate = async () => {
+        if (!selectedUser) return;
+        setUpdating(true);
+        try {
+            await axios.put(`${API}/users/${selectedUser.id}/role`, { is_admin: tempRole === 'admin' });
+            setUsers(users.map(u => u.id === selectedUser.id ? { ...u, is_admin: tempRole === 'admin' } : u));
+            Alert.success('Rôle mis à jour avec succès.');
+            setShowRoleModal(false);
+        } catch (err) {
+            Alert.error('Erreur lors de la mise à jour du rôle.');
+        } finally {
+            setUpdating(false);
         }
     };
 
@@ -1241,17 +1264,23 @@ function Users() {
                                         <span className="font-black text-gray-900">{u.orders_count || 0}</span>
                                     </td>
                                     <td className="px-8 py-6">
-                                        <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                                            <button className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-100 text-gray-600 rounded-xl hover:border-black hover:text-black transition-all font-bold text-[10px] uppercase tracking-widest">
+                                        <div className="flex items-center justify-end gap-2">
+                                            <button 
+                                                onClick={() => { setSelectedUser(u); setShowProfileModal(true); }}
+                                                className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-100 text-gray-600 rounded-xl hover:border-black hover:text-black transition-all font-bold text-[10px] uppercase tracking-widest shadow-sm"
+                                            >
                                                 Profil <ArrowUpRight className="w-3.5 h-3.5" />
                                             </button>
-                                            <button className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-100 text-gray-600 rounded-xl hover:border-black hover:text-black transition-all font-bold text-[10px] uppercase tracking-widest">
+                                            <button 
+                                                onClick={() => { setSelectedUser(u); setTempRole(u.is_admin ? 'admin' : 'client'); setShowRoleModal(true); }}
+                                                className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-100 text-gray-600 rounded-xl hover:border-black hover:text-black transition-all font-bold text-[10px] uppercase tracking-widest shadow-sm"
+                                            >
                                                 Rôle <ArrowUpRight className="w-3.5 h-3.5" />
                                             </button>
                                             {!u.is_admin && (
                                                 <button 
                                                     onClick={() => handleDelete(u.id, u.name)}
-                                                    className="p-2 text-gray-400 hover:text-red-500 transition-colors"
+                                                    className="p-2 text-gray-400 hover:text-red-500 transition-colors ml-2"
                                                 >
                                                     <Trash2 className="w-4 h-4" />
                                                 </button>
@@ -1276,6 +1305,162 @@ function Users() {
                     </div>
                 </div>
             </div>
+
+            {/* Role Modification Modal */}
+            {showRoleModal && selectedUser && (
+                <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+                    <div className="bg-white w-full max-w-lg rounded-[32px] overflow-hidden shadow-2xl animate-in slide-in-from-bottom-8 duration-500">
+                        <div className="p-8 border-b border-gray-100 flex justify-between items-center">
+                            <div>
+                                <h3 className="text-2xl font-bold text-gray-800">Modifier le rôle</h3>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <span className="text-xs text-gray-400 font-bold uppercase tracking-widest">Rôle actuel :</span>
+                                <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest ${selectedUser.is_admin ? 'bg-purple-100 text-purple-600' : 'bg-blue-100 text-blue-600'}`}>
+                                    {selectedUser.is_admin ? 'Admin' : 'Client'}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div className="p-8 space-y-8">
+                            {/* User Info Recap */}
+                            <div className="flex items-center gap-5 p-4 bg-gray-50 rounded-2xl border border-gray-100">
+                                <div className={`w-14 h-14 rounded-full flex items-center justify-center font-bold text-lg shadow-inner ${selectedUser.is_admin ? 'bg-purple-100 text-purple-600' : 'bg-blue-100 text-blue-600'}`}>
+                                    {selectedUser.name.split(' ').map(n => n[0]).join('')}
+                                </div>
+                                <div>
+                                    <p className="font-bold text-gray-900 text-lg">{selectedUser.name}</p>
+                                    <p className="text-sm text-gray-500">{selectedUser.email}</p>
+                                </div>
+                            </div>
+
+                            <div className="space-y-4">
+                                <p className="text-xs font-bold text-gray-400 uppercase tracking-widest ml-1">Choisir le nouveau rôle</p>
+                                
+                                {/* Admin Option */}
+                                <button 
+                                    onClick={() => setTempRole('admin')}
+                                    className={`w-full p-6 rounded-[24px] border-2 text-left transition-all relative group ${tempRole === 'admin' ? 'bg-purple-50 border-purple-500 shadow-lg shadow-purple-500/10' : 'bg-white border-gray-100 hover:border-purple-200'}`}
+                                >
+                                    <div className="flex justify-between items-start mb-3">
+                                        <h4 className={`font-bold ${tempRole === 'admin' ? 'text-purple-700' : 'text-gray-900'}`}>Admin</h4>
+                                        <span className={`px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest ${tempRole === 'admin' ? 'bg-purple-500 text-white' : 'bg-purple-50 text-purple-600'}`}>Admin</span>
+                                    </div>
+                                    <p className={`text-xs leading-relaxed mb-4 ${tempRole === 'admin' ? 'text-purple-600/80' : 'text-gray-500'}`}>
+                                        Accès complet au tableau de bord, gestion des commandes, produits et utilisateurs.
+                                    </p>
+                                    <div className="flex flex-wrap gap-2">
+                                        {['Commandes', 'Produits', 'Utilisateurs', 'Rapports'].map(tag => (
+                                            <span key={tag} className={`px-3 py-1 rounded-lg text-[9px] font-bold ${tempRole === 'admin' ? 'bg-purple-100 text-purple-700' : 'bg-gray-50 text-gray-400'}`}>
+                                                {tag}
+                                            </span>
+                                        ))}
+                                    </div>
+                                    {tempRole === 'admin' && <div className="absolute right-6 top-1/2 -translate-y-1/2 w-6 h-6 bg-purple-500 rounded-full flex items-center justify-center"><CheckCircle className="w-4 h-4 text-white" /></div>}
+                                </button>
+
+                                {/* Client Option */}
+                                <button 
+                                    onClick={() => setTempRole('client')}
+                                    className={`w-full p-6 rounded-[24px] border-2 text-left transition-all relative group ${tempRole === 'client' ? 'bg-blue-50 border-blue-500 shadow-lg shadow-blue-500/10' : 'bg-white border-gray-100 hover:border-blue-200'}`}
+                                >
+                                    <div className="flex justify-between items-start mb-3">
+                                        <h4 className={`font-bold ${tempRole === 'client' ? 'text-blue-700' : 'text-gray-900'}`}>Client</h4>
+                                        <span className={`px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest ${tempRole === 'client' ? 'bg-blue-500 text-white' : 'bg-blue-50 text-blue-600'}`}>Client</span>
+                                    </div>
+                                    <p className={`text-xs leading-relaxed mb-4 ${tempRole === 'client' ? 'text-blue-600/80' : 'text-gray-500'}`}>
+                                        Accès limité — peut consulter ses commandes et gérer son profil uniquement.
+                                    </p>
+                                    <div className="flex flex-wrap gap-2">
+                                        {['Mes commandes', 'Mon profil'].map(tag => (
+                                            <span key={tag} className={`px-3 py-1 rounded-lg text-[9px] font-bold ${tempRole === 'client' ? 'bg-blue-100 text-blue-700' : 'bg-gray-50 text-gray-400'}`}>
+                                                {tag}
+                                            </span>
+                                        ))}
+                                    </div>
+                                    {tempRole === 'client' && <div className="absolute right-6 top-1/2 -translate-y-1/2 w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center"><CheckCircle className="w-4 h-4 text-white" /></div>}
+                                </button>
+                            </div>
+                        </div>
+
+                        <div className="p-8 bg-gray-50 border-t border-gray-100 flex gap-4">
+                            <button 
+                                onClick={() => setShowRoleModal(false)} 
+                                className="flex-1 py-4 bg-white border border-gray-200 text-gray-700 text-sm font-bold rounded-2xl hover:bg-gray-100 transition-all"
+                            >
+                                Annuler
+                            </button>
+                            <button 
+                                onClick={handleRoleUpdate}
+                                disabled={updating || (tempRole === (selectedUser.is_admin ? 'admin' : 'client'))}
+                                className={`flex-1 py-4 text-sm font-bold rounded-2xl transition-all shadow-xl flex items-center justify-center gap-2 ${updating || (tempRole === (selectedUser.is_admin ? 'admin' : 'client')) ? 'bg-gray-200 text-gray-400 cursor-not-allowed' : 'bg-black text-white hover:bg-gold-600'}`}
+                            >
+                                {updating ? 'Mise à jour...' : <>Confirmer <ArrowUpRight className="w-4 h-4" /></>}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* User Profile Modal */}
+            {showProfileModal && selectedUser && (
+                <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+                    <div className="bg-white w-full max-w-lg rounded-[40px] overflow-hidden shadow-2xl animate-in zoom-in-95 duration-300">
+                        <div className="relative h-32 bg-gradient-to-r from-gray-900 to-gray-800">
+                            <button onClick={() => setShowProfileModal(false)} className="absolute top-6 right-6 p-2 bg-white/10 hover:bg-white/20 text-white rounded-full transition-colors">
+                                <X className="w-5 h-5" />
+                            </button>
+                        </div>
+                        <div className="px-8 pb-10">
+                            <div className="relative -mt-16 mb-6">
+                                <div className={`w-32 h-32 rounded-3xl border-4 border-white shadow-xl flex items-center justify-center text-3xl font-black ${selectedUser.is_admin ? 'bg-purple-100 text-purple-600' : 'bg-blue-100 text-blue-600'}`}>
+                                    {selectedUser.name.split(' ').map(n => n[0]).join('')}
+                                </div>
+                                <div className="absolute -bottom-2 -right-2 flex gap-2">
+                                    <span className={`px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest border-2 border-white shadow-lg ${selectedUser.is_admin ? 'bg-purple-500 text-white' : 'bg-blue-500 text-white'}`}>
+                                        {selectedUser.is_admin ? 'Admin' : 'Client'}
+                                    </span>
+                                    <span className="px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest bg-green-500 text-white border-2 border-white shadow-lg">
+                                        Actif
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div className="mb-8">
+                                <h3 className="text-3xl font-bold text-gray-900">{selectedUser.name}</h3>
+                                <p className="text-gray-500 font-medium">{selectedUser.email}</p>
+                            </div>
+
+                            <div className="space-y-1">
+                                {[
+                                    { label: 'Téléphone', value: selectedUser.phone || '+212 6 00 00 00 00', icon: Phone },
+                                    { label: 'Date d\'inscription', value: new Date(selectedUser.created_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }), icon: Calendar },
+                                    { label: 'Dernière connexion', value: 'Aujourd\'hui à 09:14', icon: Clock },
+                                    { label: 'Ville', value: selectedUser.city || 'Non spécifiée', icon: MapPin },
+                                    { label: 'Commandes gérées', value: `${selectedUser.orders_count || 0} commandes`, icon: Package },
+                                ].map((item, idx) => (
+                                    <div key={idx} className="flex items-center justify-between py-4 border-b border-gray-50 last:border-0 group">
+                                        <div className="flex items-center gap-4 text-gray-400 group-hover:text-gray-900 transition-colors">
+                                            <item.icon className="w-4 h-4" />
+                                            <span className="text-sm font-bold uppercase tracking-widest text-[10px]">{item.label}</span>
+                                        </div>
+                                        <span className="text-sm font-bold text-gray-900">{item.value}</span>
+                                    </div>
+                                ))}
+                            </div>
+
+                            <div className="mt-10 pt-8 border-t border-gray-100">
+                                <button 
+                                    onClick={() => setShowProfileModal(false)}
+                                    className="w-full py-4 bg-gray-900 text-white font-bold rounded-2xl hover:bg-gold-600 transition-all shadow-xl shadow-black/10 flex items-center justify-center gap-2"
+                                >
+                                    Fermer le profil
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }
