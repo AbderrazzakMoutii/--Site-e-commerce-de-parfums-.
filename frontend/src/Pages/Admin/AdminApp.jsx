@@ -1534,8 +1534,11 @@ function Users() {
                                         <span className="px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest border-2 border-white shadow-lg bg-purple-500 text-white">
                                             Admin
                                         </span>
-                                        <span className="px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest bg-green-500 text-white border-2 border-white shadow-lg">
-                                            Actif
+                                        <span className={`px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest border-2 border-white shadow-lg text-white ${
+                                            selectedUser.status === 'banned' ? 'bg-red-500' :
+                                            selectedUser.status === 'inactive' ? 'bg-gray-400' : 'bg-green-500'
+                                        }`}>
+                                            {selectedUser.status === 'active' ? 'Actif' : selectedUser.status === 'inactive' ? 'Inactif' : 'Banni'}
                                         </span>
                                     </div>
                                 </div>
@@ -1547,10 +1550,10 @@ function Users() {
 
                                 <div className="space-y-1">
                                     {[
-                                        { label: 'Téléphone', value: selectedUser.phone || '+212 6 00 00 00 00', icon: Phone },
+                                        { label: 'Téléphone', value: selectedUser.phone || 'Non renseigné', icon: Phone },
                                         { label: 'Date d\'inscription', value: new Date(selectedUser.created_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }), icon: Calendar },
-                                        { label: 'Dernière connexion', value: 'Aujourd\'hui à 09:14', icon: Clock },
-                                        { label: 'Ville', value: selectedUser.city || 'Casablanca, Maroc', icon: MapPin },
+                                        { label: 'Dernière connexion', value: selectedUser.last_login_at ? new Date(selectedUser.last_login_at).toLocaleString('fr-FR') : 'Jamais', icon: Clock },
+                                        { label: 'Ville', value: selectedUser.city || 'Non renseignée', icon: MapPin },
                                         { label: 'Commandes gérées', value: `${selectedUser.orders_count || 0} commandes`, icon: Package },
                                     ].map((item, idx) => (
                                         <div key={idx} className="flex items-center justify-between py-4 border-b border-gray-50 last:border-0 group">
