@@ -1359,7 +1359,7 @@ function Users() {
                                             >
                                                 Rôle <ArrowUpRight className="w-3.5 h-3.5 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 transition-transform" />
                                             </button>
-                                            {!u.is_admin && (
+                                            {u.id !== user?.id && (
                                                 <button 
                                                     onClick={() => handleDelete(u.id, u.name)}
                                                     className="p-2.5 text-gray-300 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all"
@@ -1836,7 +1836,7 @@ function Users() {
 
 // ─── Admin App ────────────────────────────────────────────────
 export default function AdminApp() {
-    const { logout } = useAuth();
+    const { user, logout } = useAuth();
     const navigate = useNavigate();
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 

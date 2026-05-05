@@ -94,8 +94,8 @@ class AdminController extends Controller
 
     public function deleteUser(User $user)
     {
-        if ($user->is_admin) {
-            return response()->json(['message' => 'Impossible de supprimer un administrateur.'], 422);
+        if ($user->id === auth()->id()) {
+            return response()->json(['message' => 'Action impossible sur votre propre compte.'], 403);
         }
         $user->delete();
         return response()->json(['message' => 'Utilisateur supprimé avec succès.']);
