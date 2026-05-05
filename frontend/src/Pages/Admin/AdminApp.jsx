@@ -254,8 +254,16 @@ function Products() {
             Alert.error(msg);
         } finally {
             setFetching(false);
+        } finally {
+            setFetching(false);
         }
     };
+
+    const [currentPage, setCurrentPage] = useState(1);
+    const itemsPerPage = 6;
+    const totalPages = Math.ceil(products.length / itemsPerPage) || 1;
+    const paginatedProducts = products.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
+
     const handleDelete = async (id, name) => {
         const result = await Alert.confirm(`Voulez-vous vraiment supprimer "${name}" ? Cette action est irréversible.`);
         if (!result.isConfirmed) return;
@@ -413,7 +421,7 @@ function Products() {
                             </tr>
                         </thead>
                         <tbody>
-                            {products.map(p => (
+                            {paginatedProducts.map(p => (
                                 <tr key={p.id} className="border-b border-gray-50 hover:bg-gray-50 transition-colors">
                                     <td className="px-6 py-4">
                                         <img loading="lazy" src={p.image} alt={p.name} className="w-14 h-14 object-cover rounded-lg bg-gray-100" onError={e => e.target.style.display = 'none'} />
@@ -442,6 +450,43 @@ function Products() {
                             ))}
                         </tbody>
                     </table>
+                </div>
+                <div className="p-8 sm:p-10 bg-white border-t border-gray-50 flex flex-col items-center gap-8">
+                    <p className="text-sm text-gray-400 font-black uppercase tracking-[0.2em]">{products.length} PRODUITS</p>
+                    
+                    {totalPages > 1 && (
+                        <div className="flex flex-col sm:flex-row items-center justify-between w-full gap-6">
+                            <button 
+                                onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                                disabled={currentPage === 1}
+                                className={`px-6 py-3 rounded-2xl font-bold transition-all border-2 ${currentPage === 1 ? 'border-gray-50 text-gray-300 bg-gray-50/50 cursor-not-allowed' : 'border-gray-100 text-gray-700 bg-white hover:border-black hover:text-black shadow-sm'}`}
+                            >
+                                ← Précédent
+                            </button>
+
+                            <div className="flex items-center">
+                                {Array.from({ length: totalPages }, (_, i) => i + 1).map((p, index) => (
+                                    <React.Fragment key={p}>
+                                        {index > 0 && <div className="w-4 sm:w-8 h-[2px] bg-gray-200"></div>}
+                                        <button 
+                                            onClick={() => setCurrentPage(p)}
+                                            className={`w-10 h-10 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center text-sm font-black transition-all border-2 z-10 ${currentPage === p ? 'bg-black text-white border-black shadow-lg shadow-black/20 scale-110' : 'bg-white border-gray-200 text-gray-500 hover:border-gray-400 hover:text-black'}`}
+                                        >
+                                            {p}
+                                        </button>
+                                    </React.Fragment>
+                                ))}
+                            </div>
+
+                            <button 
+                                onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                                disabled={currentPage === totalPages}
+                                className={`px-6 py-3 rounded-2xl font-bold transition-all border-2 ${currentPage === totalPages ? 'border-gray-50 text-gray-300 bg-gray-50/50 cursor-not-allowed' : 'border-gray-100 text-gray-700 bg-white hover:border-black hover:text-black shadow-sm'}`}
+                            >
+                                Suivant →
+                            </button>
+                        </div>
+                    )}
                 </div>
             </div>
         </div>
@@ -605,6 +650,12 @@ function Orders() {
     const [selectedOrder, setSelectedOrder] = useState(null);
     const [statusModalOrder, setStatusModalOrder] = useState(null);
     const [tempStatus, setTempStatus] = useState('');
+    const [currentPage, setCurrentPage] = useState(1);
+    const itemsPerPage = 8;
+
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [search, filterStatus]);
 
     useEffect(() => {
         axios.get(`${API}/orders`).then(r => setOrders(r.data.orders)).catch(console.error).finally(() => setLoading(false));
@@ -788,6 +839,9 @@ function Orders() {
         return matchesSearch && matchesFilter;
     });
 
+    const totalPages = Math.ceil(filteredOrders.length / itemsPerPage) || 1;
+    const paginatedOrders = filteredOrders.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
+
     const statusLabels = {
         pending: { text: 'En attente', color: 'bg-yellow-50 text-yellow-700 border-yellow-100' },
         processing: { text: 'Confirmée', color: 'bg-blue-50 text-blue-700 border-blue-100' },
@@ -874,7 +928,7 @@ function Orders() {
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-gray-50">
-                            {filteredOrders.map(o => (
+                            {paginatedOrders.map(o => (
                                 <tr key={o.id} className="hover:bg-gray-50/50 transition-colors group">
                                     <td className="px-6 py-5 font-medium text-gray-400">#{o.id.toString().padStart(5, '0')}</td>
                                     <td className="px-6 py-5">
@@ -913,10 +967,48 @@ function Orders() {
                         </tbody>
                     </table>
                 </div>
-                {filteredOrders.length === 0 && (
+                {filteredOrders.length === 0 ? (
                     <div className="py-20 text-center text-gray-400">
                         <Package className="w-12 h-12 mx-auto mb-4 opacity-10" />
                         <p className="font-serif italic text-lg">Aucun résultat trouvé...</p>
+                    </div>
+                ) : (
+                    <div className="p-8 sm:p-10 bg-white border-t border-gray-50 flex flex-col items-center gap-8">
+                        <p className="text-sm text-gray-400 font-black uppercase tracking-[0.2em]">{filteredOrders.length} COMMANDES</p>
+                        
+                        {totalPages > 1 && (
+                            <div className="flex flex-col sm:flex-row items-center justify-between w-full gap-6">
+                                <button 
+                                    onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                                    disabled={currentPage === 1}
+                                    className={`px-6 py-3 rounded-2xl font-bold transition-all border-2 ${currentPage === 1 ? 'border-gray-50 text-gray-300 bg-gray-50/50 cursor-not-allowed' : 'border-gray-100 text-gray-700 bg-white hover:border-black hover:text-black shadow-sm'}`}
+                                >
+                                    ← Précédent
+                                </button>
+
+                                <div className="flex items-center">
+                                    {Array.from({ length: totalPages }, (_, i) => i + 1).map((p, index) => (
+                                        <React.Fragment key={p}>
+                                            {index > 0 && <div className="w-4 sm:w-8 h-[2px] bg-gray-200"></div>}
+                                            <button 
+                                                onClick={() => setCurrentPage(p)}
+                                                className={`w-10 h-10 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center text-sm font-black transition-all border-2 z-10 ${currentPage === p ? 'bg-black text-white border-black shadow-lg shadow-black/20 scale-110' : 'bg-white border-gray-200 text-gray-500 hover:border-gray-400 hover:text-black'}`}
+                                            >
+                                                {p}
+                                            </button>
+                                        </React.Fragment>
+                                    ))}
+                                </div>
+
+                                <button 
+                                    onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                                    disabled={currentPage === totalPages}
+                                    className={`px-6 py-3 rounded-2xl font-bold transition-all border-2 ${currentPage === totalPages ? 'border-gray-50 text-gray-300 bg-gray-50/50 cursor-not-allowed' : 'border-gray-100 text-gray-700 bg-white hover:border-black hover:text-black shadow-sm'}`}
+                                >
+                                    Suivant →
+                                </button>
+                            </div>
+                        )}
                     </div>
                 )}
             </div>
@@ -1111,6 +1203,12 @@ function Users() {
     const [tempStatus, setTempStatus] = useState(null);
     const [showCreateModal, setShowCreateModal] = useState(false);
     const [newUser, setNewUser] = useState({ name: '', email: '', password: '', is_admin: 0, status: 'active' });
+    const [currentPage, setCurrentPage] = useState(1);
+    const itemsPerPage = 8;
+
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [search, filterRole, filterStatus]);
 
     useEffect(() => {
         axios.get(`${API}/users`).then(r => setUsers(r.data.users)).catch(console.error).finally(() => setLoading(false));
@@ -1225,6 +1323,9 @@ function Users() {
         return matchesSearch && matchesRole && matchesStatus;
     });
 
+    const totalPages = Math.ceil(filteredUsers.length / itemsPerPage) || 1;
+    const paginatedUsers = filteredUsers.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
+
     if (loading) return (
         <div className="p-8">
             <h2 className="text-2xl font-bold text-gray-800 mb-8">Gestion des utilisateurs</h2>
@@ -1310,7 +1411,7 @@ function Users() {
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-gray-50">
-                            {filteredUsers.map(u => (
+                            {paginatedUsers.map(u => (
                                 <tr key={u.id} className="hover:bg-gray-50/40 transition-colors group">
                                     <td className="pl-10 pr-6 py-6">
                                         <div className="flex items-center gap-4">
@@ -1376,17 +1477,43 @@ function Users() {
                         </tbody>
                     </table>
                 </div>
-
                 {/* Table Footer / Pagination */}
-                <div className="p-10 bg-white border-t border-gray-50 flex flex-col sm:flex-row justify-between items-center gap-6">
+                <div className="p-8 sm:p-10 bg-white border-t border-gray-50 flex flex-col items-center gap-8">
                     <p className="text-sm text-gray-400 font-black uppercase tracking-[0.2em]">{filteredUsers.length} UTILISATEURS</p>
-                    <div className="flex gap-3">
-                        {[1, 2].map(p => (
-                            <button key={p} className={`w-12 h-12 rounded-xl flex items-center justify-center text-xs font-black transition-all border ${p === 1 ? 'bg-black text-white border-black shadow-lg shadow-black/20' : 'bg-white border-gray-100 text-gray-400 hover:border-black hover:text-black'}`}>
-                                {p}
+                    
+                    {totalPages > 1 && (
+                        <div className="flex flex-col sm:flex-row items-center justify-between w-full gap-6">
+                            <button 
+                                onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                                disabled={currentPage === 1}
+                                className={`px-6 py-3 rounded-2xl font-bold transition-all border-2 ${currentPage === 1 ? 'border-gray-50 text-gray-300 bg-gray-50/50 cursor-not-allowed' : 'border-gray-100 text-gray-700 bg-white hover:border-black hover:text-black shadow-sm'}`}
+                            >
+                                ← Précédent
                             </button>
-                        ))}
-                    </div>
+
+                            <div className="flex items-center">
+                                {Array.from({ length: totalPages }, (_, i) => i + 1).map((p, index) => (
+                                    <React.Fragment key={p}>
+                                        {index > 0 && <div className="w-4 sm:w-8 h-[2px] bg-gray-200"></div>}
+                                        <button 
+                                            onClick={() => setCurrentPage(p)}
+                                            className={`w-10 h-10 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center text-sm font-black transition-all border-2 z-10 ${currentPage === p ? 'bg-black text-white border-black shadow-lg shadow-black/20 scale-110' : 'bg-white border-gray-200 text-gray-500 hover:border-gray-400 hover:text-black'}`}
+                                        >
+                                            {p}
+                                        </button>
+                                    </React.Fragment>
+                                ))}
+                            </div>
+
+                            <button 
+                                onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                                disabled={currentPage === totalPages}
+                                className={`px-6 py-3 rounded-2xl font-bold transition-all border-2 ${currentPage === totalPages ? 'border-gray-50 text-gray-300 bg-gray-50/50 cursor-not-allowed' : 'border-gray-100 text-gray-700 bg-white hover:border-black hover:text-black shadow-sm'}`}
+                            >
+                                Suivant →
+                            </button>
+                        </div>
+                    )}
                 </div>
             </div>
 
