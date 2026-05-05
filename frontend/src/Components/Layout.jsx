@@ -1,8 +1,12 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import { ShoppingBag, Search, Menu, X, Phone, Mail, User, LogOut, ChevronDown, Package, Plus, Minus } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import axios from 'axios';
+
+// Lazy load drawers to reduce initial JS size
+const MobileMenu = lazy(() => import('./MobileMenu'));
+const CartDrawer = lazy(() => import('./CartDrawer'));
 
 export default function Layout({ children }) {
     const { user, logout } = useAuth();
@@ -159,150 +163,30 @@ export default function Layout({ children }) {
             </header>
 
             {/* Mobile Menu Drawer */}
-            <div className={`fixed inset-0 z-[100] transition-all duration-500 ${isMenuOpen ? 'visible' : 'invisible'}`}>
-                <div className={`absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity duration-500 ${isMenuOpen ? 'opacity-100' : 'opacity-0'}`} onClick={() => setIsMenuOpen(false)}></div>
-                <div className={`absolute inset-y-0 left-0 w-[80%] max-w-[320px] bg-white shadow-2xl transition-transform duration-500 flex flex-col ${isMenuOpen ? 'translate-x-0' : '-translate-x-full'}`}>
-                    <div className="p-6 border-b border-gray-50 flex justify-between items-center bg-gray-50/30">
-                        <span className="font-serif font-bold text-2xl tracking-tighter">MOUTII<span className="text-gold-600">PARFUMS</span></span>
-                        <button onClick={() => setIsMenuOpen(false)} className="w-10 h-10 flex items-center justify-center rounded-full bg-black text-white hover:bg-gold-600 transition-colors">
-                            <X className="w-5 h-5" />
-                        </button>
-                    </div>
-                    
-                    <nav className="flex-1 overflow-y-auto py-8 px-6 space-y-1">
-                        <p className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-4 px-2">Navigation</p>
-                        <Link to="/" onClick={() => setIsMenuOpen(false)} className="flex items-center gap-4 py-4 px-4 text-sm font-bold uppercase tracking-widest hover:bg-gold-50 hover:text-gold-600 rounded-xl transition-all border-b border-gray-50">
-                            Accueil
-                        </Link>
-                        <Link to="/shop" onClick={() => setIsMenuOpen(false)} className="flex items-center gap-4 py-4 px-4 text-sm font-bold uppercase tracking-widest hover:bg-gold-50 hover:text-gold-600 rounded-xl transition-all border-b border-gray-50">
-                            Boutique
-                        </Link>
-                        
-                        {user && (
-                            <Link to="/orders" onClick={() => setIsMenuOpen(false)} className="flex items-center gap-4 py-4 px-4 text-sm font-bold uppercase tracking-widest hover:bg-gold-50 hover:text-gold-600 rounded-xl transition-all border-b border-gray-50 text-gold-600">
-                                <Package className="w-5 h-5" /> Mes Commandes
-                            </Link>
-                        )}
-
-                        <div className="pt-8">
-                            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-4 px-2">Collections</p>
-                            <div className="grid grid-cols-1 gap-2">
-                                {loading ? (
-                                    [1, 2, 3, 4].map(i => <div key={i} className="h-12 bg-gray-100 animate-pulse rounded-xl"></div>)
-                                ) : (
-                                    categories.map(cat => (
-                                        <Link key={cat.id} to={`/shop?category=${cat.slug}`} onClick={() => setIsMenuOpen(false)} className="flex items-center gap-4 py-3 px-4 text-xs font-bold uppercase tracking-widest hover:bg-black hover:text-white rounded-xl transition-all">
-                                            {cat.name}
-                                        </Link>
-                                    ))
-                                )}
-                            </div>
-                        </div>
-                    </nav>
-
-                    <div className="p-6 border-t border-gray-50 bg-gray-50/50">
-                        {user ? (
-                            <div className="space-y-3">
-                                <div className="flex items-center gap-3 mb-4 p-2">
-                                    <div className="w-10 h-10 bg-black text-white rounded-full flex items-center justify-center font-bold">
-                                        {user.name.charAt(0)}
-                                    </div>
-                                    <div className="overflow-hidden">
-                                        <p className="text-xs font-bold truncate">{user.name}</p>
-                                        <p className="text-[10px] text-gray-500 truncate">{user.email}</p>
-                                    </div>
-                                </div>
-                                <button onClick={() => { logout(); navigate('/'); setIsMenuOpen(false); }} className="w-full flex items-center justify-center gap-2 py-4 text-red-600 font-bold uppercase tracking-widest text-xs border border-red-100 rounded-xl hover:bg-red-50 transition-all">
-                                    <LogOut className="w-4 h-4" /> Se déconnecter
-                                </button>
-                            </div>
-                        ) : (
-                            <Link to="/login" onClick={() => setIsMenuOpen(false)} className="w-full flex items-center justify-center gap-2 py-4 bg-black text-white font-bold uppercase tracking-widest text-xs rounded-xl hover:bg-gold-600 transition-all">
-                                <User className="w-4 h-4" /> Connexion
-                            </Link>
-                        )}
-                    </div>
-                </div>
-            </div>
+            <Suspense fallback={null}>
+                <MobileMenu 
+                    isOpen={isMenuOpen} 
+                    onClose={() => setIsMenuOpen(false)} 
+                    user={user} 
+                    logout={logout} 
+                    navigate={navigate} 
+                    categories={categories} 
+                    loading={loading} 
+                />
+            </Suspense>
 
             {/* Cart Drawer */}
-            {isCartOpen && (
-                <div className="fixed inset-0 z-[100]">
-                    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setIsCartOpen(false)}></div>
-                    <div className="fixed inset-y-0 right-0 max-w-md w-full bg-white shadow-2xl flex flex-col">
-                        <div className="p-6 border-b border-gray-100 flex justify-between items-center">
-                            <h2 className="text-xl font-serif font-bold uppercase tracking-widest">Votre Panier</h2>
-                            <button onClick={() => setIsCartOpen(false)}><X className="w-6 h-6 hover:rotate-90 transition-transform" /></button>
-                        </div>
-
-                        <div className="flex-grow overflow-y-auto p-6">
-                            {cart.length === 0 ? (
-                                <div className="h-full flex flex-col items-center justify-center text-gray-400">
-                                    <ShoppingBag className="w-16 h-16 mb-4 opacity-20" />
-                                    <p className="text-lg">Votre panier est vide</p>
-                                    <Link to="/shop" onClick={() => setIsCartOpen(false)} className="mt-4 text-gold-600 underline">Continuer vos achats</Link>
-                                </div>
-                            ) : (
-                                <div className="space-y-6">
-                                    {cart.map((item) => (
-                                        <div key={item.id} className="flex space-x-4 border-b border-gray-50 pb-6">
-                                            <div className="w-20 h-20 bg-gray-50 flex-shrink-0 rounded-xl overflow-hidden">
-                                                <img loading="lazy" src={item.image} alt={item.name} className="w-full h-full object-cover" />
-                                            </div>
-                                            <div className="flex-grow">
-                                                <h3 className="text-sm font-bold uppercase tracking-wider mb-1">{item.name}</h3>
-                                                <p className="text-xs text-gold-600 font-bold mb-3">{item.price} DH</p>
-                                                
-                                                <div className="flex items-center gap-4">
-                                                    <div className="flex items-center border border-gray-200 rounded-lg overflow-hidden h-8">
-                                                        <button 
-                                                            onClick={() => updateQuantity(item.id, item.quantity - 1)}
-                                                            className="px-2 hover:bg-gray-100 transition-colors border-r border-gray-200"
-                                                        >
-                                                            <Minus className="w-3 h-3" />
-                                                        </button>
-                                                        <span className="px-3 text-xs font-bold">{item.quantity}</span>
-                                                        <button 
-                                                            onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                                                            className="px-2 hover:bg-gray-100 transition-colors border-l border-gray-200"
-                                                        >
-                                                            <Plus className="w-3 h-3" />
-                                                        </button>
-                                                    </div>
-                                                    <button onClick={() => removeFromCart(item.id)} className="text-[10px] uppercase tracking-widest font-bold text-red-400 hover:text-red-600 transition-colors">Supprimer</button>
-                                                </div>
-                                                {item.stock !== undefined && item.quantity >= item.stock && (
-                                                    <p className="text-[9px] text-orange-500 font-bold uppercase mt-2">Stock maximum atteint</p>
-                                                )}
-                                            </div>
-                                            <div className="text-sm font-bold text-black whitespace-nowrap">
-                                                {(item.price * item.quantity).toFixed(2)} DH
-                                            </div>
-                                        </div>
-                                    ))}
-                                </div>
-                            )}
-                        </div>
-
-                        {cart.length > 0 && (
-                            <div className="p-6 border-t border-gray-100 bg-gray-50">
-                                <div className="flex justify-between items-center mb-4">
-                                    <span className="text-gray-600 uppercase tracking-widest text-sm">Sous-total</span>
-                                    <span className="text-xl font-bold">{cartTotal.toFixed(2)} DH</span>
-                                </div>
-                                <Link
-                                    to={user ? "/checkout" : "/login"}
-                                    className="w-full bg-black text-white py-4 uppercase tracking-[0.2em] font-bold text-center block hover:bg-gold-700 transition-colors"
-                                    onClick={() => setIsCartOpen(false)}
-                                >
-                                    {user ? "Commander" : "Connectez-vous pour commander"}
-                                </Link>
-                                <p className="text-[10px] text-center text-gray-400 mt-4 uppercase tracking-wider">Paiement à la livraison disponible</p>
-                            </div>
-                        )}
-                    </div>
-                </div>
-            )}
+            <Suspense fallback={null}>
+                <CartDrawer 
+                    isOpen={isCartOpen} 
+                    onClose={() => setIsCartOpen(false)} 
+                    cart={cart} 
+                    updateQuantity={updateQuantity} 
+                    removeFromCart={removeFromCart} 
+                    cartTotal={cartTotal} 
+                    user={user} 
+                />
+            </Suspense>
 
             {/* Main Content */}
             <main className="pt-20">{children}</main>
