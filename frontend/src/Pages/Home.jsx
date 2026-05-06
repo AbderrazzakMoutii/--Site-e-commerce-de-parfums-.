@@ -214,7 +214,7 @@ export default function Home() {
                                         <Phone className="w-5 h-5 sm:w-7 sm:h-7 text-white" />
                                     </div>
                                     <div className="overflow-hidden">
-                                        <span className="text-[8px] sm:text-[10px] font-bold uppercase tracking-widest text-gray-500 block mb-1">Téléphone</span>
+                                        <span className="text-[8px] sm:text-[10px] font-bold uppercase tracking-widest text-gray-400 block mb-1">Téléphone</span>
                                         <span className="text-lg sm:text-2xl font-bold tracking-tighter truncate block">06 63 89 47 48</span>
                                     </div>
                                 </a>
@@ -224,7 +224,7 @@ export default function Home() {
                                         <Mail className="w-5 h-5 sm:w-7 sm:h-7 text-white" />
                                     </div>
                                     <div className="overflow-hidden">
-                                        <span className="text-[8px] sm:text-[10px] font-bold uppercase tracking-widest text-gray-500 block mb-1">Email Personnel</span>
+                                        <span className="text-[8px] sm:text-[10px] font-bold uppercase tracking-widest text-gray-400 block mb-1">Email Personnel</span>
                                         <span className="text-base sm:text-xl font-bold tracking-tight truncate block">abdooomoutiii@gmail.com</span>
                                     </div>
                                 </a>
