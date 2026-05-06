@@ -1,7 +1,6 @@
-import Swal from 'sweetalert2';
-
 const Alert = {
-    success: (text, title = 'Succès!') => {
+    success: async (text, title = 'Succès!') => {
+        const Swal = (await import('sweetalert2')).default;
         return Swal.fire({
             title: title,
             text: text,
@@ -23,7 +22,8 @@ const Alert = {
             }
         });
     },
-    error: (text, title = 'Erreur!') => {
+    error: async (text, title = 'Erreur!') => {
+        const Swal = (await import('sweetalert2')).default;
         return Swal.fire({
             title: title,
             text: text,
@@ -37,7 +37,8 @@ const Alert = {
             }
         });
     },
-    confirm: (text, title = 'Êtes-vous sûr ?') => {
+    confirm: async (text, title = 'Êtes-vous sûr ?') => {
+        const Swal = (await import('sweetalert2')).default;
         return Swal.fire({
             title: title,
             text: text,

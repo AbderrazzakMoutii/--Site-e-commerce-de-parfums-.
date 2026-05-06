@@ -3,7 +3,7 @@ import axios from 'axios';
 
 const AuthContext = createContext(null);
 
-const BASE = ' https://projetparfums-production.up.railway.app/api';
+const BASE = 'https://projetparfums-production.up.railway.app/api';
 
 export function AuthProvider({ children }) {
     const [user, setUser] = useState(null);
