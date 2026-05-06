@@ -1,9 +1,7 @@
 User-agent: *
 Allow: /
-
-# Disallow admin paths if you want them hidden from search results
-Disallow: /admin
-Disallow: /checkout
-Disallow: /orders
+Disallow: /admin/
+Disallow: /checkout/
+Disallow: /orders/
 
 Sitemap: https://moutiiparfums.com/sitemap.xml
