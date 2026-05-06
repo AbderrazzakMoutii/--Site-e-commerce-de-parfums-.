@@ -4,9 +4,8 @@ import { ShoppingBag, Search, Menu, X, Phone, Mail, User, LogOut, ChevronDown, P
 import { useAuth } from '../contexts/AuthContext';
 import axios from 'axios';
 
-// Lazy load drawers to reduce initial JS size
-const MobileMenu = lazy(() => import('./MobileMenu'));
-const CartDrawer = lazy(() => import('./CartDrawer'));
+import MobileMenu from './MobileMenu';
+import CartDrawer from './CartDrawer';
 
 export default function Layout({ children }) {
     const { user, logout } = useAuth();
@@ -163,30 +162,26 @@ export default function Layout({ children }) {
             </header>
 
             {/* Mobile Menu Drawer */}
-            <Suspense fallback={null}>
-                <MobileMenu 
-                    isOpen={isMenuOpen} 
-                    onClose={() => setIsMenuOpen(false)} 
-                    user={user} 
-                    logout={logout} 
-                    navigate={navigate} 
-                    categories={categories} 
-                    loading={loading} 
-                />
-            </Suspense>
+            <MobileMenu 
+                isOpen={isMenuOpen} 
+                onClose={() => setIsMenuOpen(false)} 
+                user={user} 
+                logout={logout} 
+                navigate={navigate} 
+                categories={categories} 
+                loading={loading} 
+            />
 
             {/* Cart Drawer */}
-            <Suspense fallback={null}>
-                <CartDrawer 
-                    isOpen={isCartOpen} 
-                    onClose={() => setIsCartOpen(false)} 
-                    cart={cart} 
-                    updateQuantity={updateQuantity} 
-                    removeFromCart={removeFromCart} 
-                    cartTotal={cartTotal} 
-                    user={user} 
-                />
-            </Suspense>
+            <CartDrawer 
+                isOpen={isCartOpen} 
+                onClose={() => setIsCartOpen(false)} 
+                cart={cart} 
+                updateQuantity={updateQuantity} 
+                removeFromCart={removeFromCart} 
+                cartTotal={cartTotal} 
+                user={user} 
+            />
 
             {/* Main Content */}
             <main className="pt-20">{children}</main>
