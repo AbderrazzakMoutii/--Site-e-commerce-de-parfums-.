@@ -17,7 +17,7 @@ export default function Layout({ children }) {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        axios.get(' https://projetparfums-production.up.railway.app/api/categories')
+        axios.get('https://projetparfums-production.up.railway.app/api/categories')
             .then(res => setCategories(res.data.categories))
             .catch(console.error)
             .finally(() => setLoading(false));
