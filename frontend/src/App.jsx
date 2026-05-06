@@ -20,16 +20,19 @@ function AppRoutes() {
   // Keep-alive: Ping backend every 5 minutes to prevent Railway sleep
   useEffect(() => {
     const ping = () => {
-      fetch('https://projetparfums-production.up.railway.app/api/home')
+      fetch('https://projetparfums-production.up.railway.app/api/health')
         .then(() => console.log('Backend keep-alive ping successful'))
         .catch(() => console.log('Backend keep-alive ping failed (server may be down)'));
     };
     
-    // Initial ping
-    ping();
+    // Delay initial ping by 10 seconds to avoid interfering with initial page load
+    const initialDelay = setTimeout(ping, 10000);
     
     const interval = setInterval(ping, 5 * 60 * 1000); // 5 minutes
-    return () => clearInterval(interval);
+    return () => {
+      clearTimeout(initialDelay);
+      clearInterval(interval);
+    };
   }, []);
 
   if (loading) {

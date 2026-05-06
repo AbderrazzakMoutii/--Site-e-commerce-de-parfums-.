@@ -7,6 +7,11 @@ use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
 
+// Health check for keep-alive
+Route::get('/health', function() {
+    return response()->json(['status' => 'ok']);
+});
+
 // Public routes
 Route::get('/user', function (Request $request) {
     return $request->user();
