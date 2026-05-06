@@ -69,7 +69,7 @@ export default function Layout({ children }) {
                     <div className="flex justify-between items-center h-20">
                         {/* Mobile Menu Toggle */}
                         <div className="flex items-center sm:hidden">
-                            <button onClick={() => setIsMenuOpen(true)} className="p-2">
+                            <button onClick={() => setIsMenuOpen(true)} className="p-2" aria-label="Menu principal">
                                 <Menu className="w-6 h-6" />
                             </button>
                         </div>
@@ -77,7 +77,7 @@ export default function Layout({ children }) {
                         {/* Logo */}
                         <div className="flex-shrink-0 flex items-center">
                             <Link to="/" className="text-2xl font-serif font-bold tracking-tighter text-black">
-                                MOUTII<span className="text-gold-600">PARFUMS</span>
+                                MOUTII<span className="text-gold-700">PARFUMS</span>
                             </Link>
                         </div>
 
@@ -118,7 +118,7 @@ export default function Layout({ children }) {
 
                         {/* Icons */}
                         <div className="flex items-center space-x-2">
-                            <button onClick={() => setIsCartOpen(true)} className="p-2 hover:text-gold-600 transition-colors relative">
+                            <button onClick={() => setIsCartOpen(true)} className="p-2 hover:text-gold-600 transition-colors relative" aria-label="Voir le panier">
                                 <ShoppingBag className="w-5 h-5" />
                                 {cart.length > 0 && (
                                     <span className="absolute top-0 right-0 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-white transform translate-x-1/2 -translate-y-1/2 bg-gold-600 rounded-full">
@@ -129,7 +129,7 @@ export default function Layout({ children }) {
                             {/* Auth */}
                             {user ? (
                                 <div className="relative group">
-                                    <button className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-gray-200 hover:border-gray-400 transition-all text-sm font-medium">
+                                    <button className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-gray-200 hover:border-gray-400 transition-all text-sm font-medium" aria-label="Menu utilisateur">
                                         <User className="w-4 h-4" />
                                         <span className="hidden sm:block max-w-[80px] truncate">{user.name.split(' ')[0]}</span>
                                     </button>
@@ -240,7 +240,7 @@ export default function Layout({ children }) {
                             </div>
                         </div>
                     </div>
-                    <div className="border-t border-gray-800 pt-10 text-center text-xs text-gray-500 tracking-widest uppercase">
+                    <div className="border-t border-gray-800 pt-10 text-center text-xs text-gray-400 tracking-widest uppercase">
                         © {new Date().getFullYear()} MOUTII PARFUMS. TOUS DROITS RÉSERVÉS.
                     </div>
                 </div>

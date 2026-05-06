@@ -10,7 +10,7 @@ export default function CartDrawer({ isOpen, onClose, cart, updateQuantity, remo
             <div className="fixed inset-y-0 right-0 max-w-md w-full bg-white shadow-2xl flex flex-col">
                 <div className="p-6 border-b border-gray-100 flex justify-between items-center">
                     <h2 className="text-xl font-serif font-bold uppercase tracking-widest">Votre Panier</h2>
-                    <button onClick={onClose}><X className="w-6 h-6 hover:rotate-90 transition-transform" /></button>
+                    <button onClick={onClose} aria-label="Fermer le panier"><X className="w-6 h-6 hover:rotate-90 transition-transform" /></button>
                 </div>
 
                 <div className="flex-grow overflow-y-auto p-6">
@@ -34,13 +34,14 @@ export default function CartDrawer({ isOpen, onClose, cart, updateQuantity, remo
                                     </div>
                                     <div className="flex-grow">
                                         <h3 className="text-sm font-bold uppercase tracking-wider mb-1">{item.name}</h3>
-                                        <p className="text-xs text-gold-600 font-bold mb-3">{item.price} DH</p>
+                                        <p className="text-xs text-gold-700 font-bold mb-3">{item.price} DH</p>
                                         
                                         <div className="flex items-center gap-4">
                                             <div className="flex items-center border border-gray-200 rounded-lg overflow-hidden h-8">
                                                 <button 
                                                     onClick={() => updateQuantity(item.id, item.quantity - 1)}
                                                     className="px-2 hover:bg-gray-100 transition-colors border-r border-gray-200"
+                                                    aria-label="Diminuer la quantité"
                                                 >
                                                     <Minus className="w-3 h-3" />
                                                 </button>
@@ -48,6 +49,7 @@ export default function CartDrawer({ isOpen, onClose, cart, updateQuantity, remo
                                                 <button 
                                                     onClick={() => updateQuantity(item.id, item.quantity + 1)}
                                                     className="px-2 hover:bg-gray-100 transition-colors border-l border-gray-200"
+                                                    aria-label="Augmenter la quantité"
                                                 >
                                                     <Plus className="w-3 h-3" />
                                                 </button>

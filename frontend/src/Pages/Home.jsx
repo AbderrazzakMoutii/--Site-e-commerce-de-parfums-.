@@ -64,28 +64,28 @@ export default function Home() {
                             <div className="w-10 h-10 sm:w-12 sm:h-12 bg-white rounded-full flex items-center justify-center shadow-sm mb-3 sm:mb-4 group-hover:scale-110 transition-transform">
                                 <Truck className="w-4 h-4 sm:w-5 sm:h-5 text-gold-600" />
                             </div>
-                            <h4 className="text-[10px] sm:text-xs font-bold uppercase tracking-widest mb-1">Livraison Gratuite</h4>
+                            <h2 className="text-[10px] sm:text-xs font-bold uppercase tracking-widest mb-1">Livraison Gratuite</h2>
                             <p className="text-[8px] sm:text-[10px] text-gray-500 uppercase tracking-tighter">Partout au Maroc</p>
                         </div>
                         <div className="flex flex-col items-center text-center group p-2">
                             <div className="w-10 h-10 sm:w-12 sm:h-12 bg-white rounded-full flex items-center justify-center shadow-sm mb-3 sm:mb-4 group-hover:scale-110 transition-transform">
                                 <ShieldCheck className="w-4 h-4 sm:w-5 sm:h-5 text-gold-600" />
                             </div>
-                            <h4 className="text-[10px] sm:text-xs font-bold uppercase tracking-widest mb-1">Paiement Sécurisé</h4>
+                            <h2 className="text-[10px] sm:text-xs font-bold uppercase tracking-widest mb-1">Paiement Sécurisé</h2>
                             <p className="text-[8px] sm:text-[10px] text-gray-500 uppercase tracking-tighter">À la livraison</p>
                         </div>
                         <div className="flex flex-col items-center text-center group p-2">
                             <div className="w-10 h-10 sm:w-12 sm:h-12 bg-white rounded-full flex items-center justify-center shadow-sm mb-3 sm:mb-4 group-hover:scale-110 transition-transform">
                                 <Star className="w-4 h-4 sm:w-5 sm:h-5 text-gold-600" />
                             </div>
-                            <h4 className="text-[10px] sm:text-xs font-bold uppercase tracking-widest mb-1">Qualité Premium</h4>
+                            <h2 className="text-[10px] sm:text-xs font-bold uppercase tracking-widest mb-1">Qualité Premium</h2>
                             <p className="text-[8px] sm:text-[10px] text-gray-500 uppercase tracking-tighter">100% Authentique</p>
                         </div>
                         <div className="flex flex-col items-center text-center group p-2">
                             <div className="w-10 h-10 sm:w-12 sm:h-12 bg-white rounded-full flex items-center justify-center shadow-sm mb-3 sm:mb-4 group-hover:scale-110 transition-transform">
                                 <Clock className="w-4 h-4 sm:w-5 sm:h-5 text-gold-600" />
                             </div>
-                            <h4 className="text-[10px] sm:text-xs font-bold uppercase tracking-widest mb-1">Service 24/7</h4>
+                            <h2 className="text-[10px] sm:text-xs font-bold uppercase tracking-widest mb-1">Service 24/7</h2>
                             <p className="text-[8px] sm:text-[10px] text-gray-500 uppercase tracking-tighter">Support réactif</p>
                         </div>
                     </div>
@@ -96,7 +96,7 @@ export default function Home() {
             <section className="py-16 sm:py-24 bg-white">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="text-center mb-12 sm:mb-16">
-                        <span className="text-gold-600 text-[10px] sm:text-xs font-bold uppercase tracking-[0.4em] mb-4 block">Explorer par univers</span>
+                        <span className="text-gold-700 text-[10px] sm:text-xs font-bold uppercase tracking-[0.4em] mb-4 block">Explorer par univers</span>
                         <h2 className="text-3xl sm:text-4xl font-serif font-bold text-black uppercase tracking-tighter">Nos Collections</h2>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
@@ -137,7 +137,7 @@ export default function Home() {
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="flex flex-col md:flex-row justify-between items-center md:items-end mb-12 sm:mb-16 space-y-6 md:space-y-0 text-center md:text-left">
                         <div>
-                            <span className="text-gold-600 text-[10px] sm:text-xs font-bold uppercase tracking-[0.4em] mb-4 block">Catalogue Complet</span>
+                            <span className="text-gold-700 text-[10px] sm:text-xs font-bold uppercase tracking-[0.4em] mb-4 block">Catalogue Complet</span>
                             <h2 className="text-3xl sm:text-4xl font-serif font-bold text-black uppercase tracking-tighter">Toute notre Collection</h2>
                         </div>
                         <Link to="/shop" className="text-xs sm:text-sm font-bold uppercase tracking-widest border-b-2 border-black pb-1 hover:text-gold-600 hover:border-gold-600 transition-all">
@@ -167,13 +167,13 @@ export default function Home() {
                                         )}
                                     </Link>
                                     <div className="text-center px-2 pb-2">
-                                        <p className="text-[10px] text-gray-400 uppercase tracking-[0.3em] mb-2">{product.category?.name}</p>
+                                        <p className="text-[10px] text-gray-600 uppercase tracking-[0.3em] mb-2">{product.category?.name}</p>
                                         <h3 className="text-sm font-bold uppercase tracking-widest mb-3 group-hover:text-gold-600 transition-colors line-clamp-1">{product.name}</h3>
                                         <div className="flex justify-center items-center space-x-3 font-bold">
                                             {product.discount_price ? (
                                                 <>
                                                     <span className="text-red-600">{product.discount_price} DH</span>
-                                                    <span className="text-gray-400 line-through text-xs font-light">{product.price} DH</span>
+                                                    <span className="text-gray-500 line-through text-xs font-light">{product.price} DH</span>
                                                 </>
                                             ) : (
                                                 <span className="text-black">{product.price} DH</span>
