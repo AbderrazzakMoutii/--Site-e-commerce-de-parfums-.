@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 
@@ -16,6 +16,21 @@ const Orders = lazy(() => import('./Pages/Profile/Orders'));
 
 function AppRoutes() {
   const { user, loading } = useAuth();
+
+  // Keep-alive: Ping backend every 5 minutes to prevent Railway sleep
+  useEffect(() => {
+    const ping = () => {
+      fetch('https://projetparfums-production.up.railway.app/api/home')
+        .then(() => console.log('Backend keep-alive ping successful'))
+        .catch(() => console.log('Backend keep-alive ping failed (server may be down)'));
+    };
+    
+    // Initial ping
+    ping();
+    
+    const interval = setInterval(ping, 5 * 60 * 1000); // 5 minutes
+    return () => clearInterval(interval);
+  }, []);
 
   if (loading) {
     return <div className="min-h-screen flex items-center justify-center bg-gray-50 text-gray-500">Chargement...</div>;
